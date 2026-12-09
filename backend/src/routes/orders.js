@@ -1,0 +1,14 @@
+import { Router } from 'express'
+import { orders, restaurants } from '../utils/seedData.js'
+import { optionalAuth, requireAuth, requireRole } from '../middleware/auth.js'
+import { safeTotal } from '../utils/validation.js'
+
+const router = Router()
+let ioRef
+export function setOrderIo(io) { ioRef = io }
+router.post('/', optionalAuth, (req, res) => { const { restaurantId, items, address, paymentMethod, coupon } = req.body; if (!restaurantId || !Array.isArray(items) || !items.length || !address) return res.status(400).json({ message: 'Restaurant, items and delivery address are required' }); const restaurant = restaurants.find((r) => r.id === restaurantId); if (!restaurant) return res.status(404).json({ message: 'Restaurant not found' }); const subtotal = safeTotal(items); const fees = subtotal > 599 ? 6 : 45; const total = Number(req.body.total) || subtotal + fees + Math.round(subtotal * .05); const order = { id: `CB-${Date.now().toString().slice(-7)}`, userId: req.user?.id || null, restaurantId, restaurantName: restaurant.name, items, address, coupon: coupon || null, total, paymentMethod: paymentMethod || 'COD', paymentStatus: paymentMethod === 'COD' ? 'pending' : 'created', status: 'Order placed', eta: restaurant.deliveryTime + 5, createdAt: new Date().toISOString() }; orders.unshift(order); ioRef?.to(`order:${order.id}`).emit('order:update', order); simulateOrder(order); res.status(201).json({ order }) })
+router.get('/', optionalAuth, (req, res) => { const list = req.user ? orders.filter((o) => o.userId === req.user.id || !o.userId) : orders.filter((o) => !o.userId); res.json({ orders: list }) })
+router.get('/:id', (req, res) => { const order = orders.find((o) => o.id === req.params.id); order ? res.json({ order }) : res.status(404).json({ message: 'Order not found' }) })
+router.put('/:id/status', requireAuth, requireRole('admin', 'restaurant'), (req, res) => { const order = orders.find((o) => o.id === req.params.id); if (!order) return res.status(404).json({ message: 'Order not found' }); const allowed = ['Order placed', 'Restaurant accepted', 'Food preparation', 'Picked up', 'On the way', 'Delivered', 'Cancelled']; if (!allowed.includes(req.body.status)) return res.status(400).json({ message: 'Invalid order status' }); order.status = req.body.status; if (req.body.status === 'Delivered') order.eta = 0; ioRef?.to(`order:${order.id}`).emit('order:update', order); res.json({ order }) })
+function simulateOrder(order) { const updates = ['Restaurant accepted', 'Food preparation', 'Picked up', 'On the way', 'Delivered']; updates.forEach((status, index) => setTimeout(() => { const current = orders.find((item) => item.id === order.id); if (!current || current.status === 'Cancelled') return; current.status = status; current.eta = Math.max(0, (current.eta || 35) - 7); ioRef?.to(`order:${order.id}`).emit('order:update', current) }, (index + 1) * 90000)) }
+export default router

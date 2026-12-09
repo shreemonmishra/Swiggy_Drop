@@ -1,0 +1,30 @@
+const request = async (path, options = {}) => {
+  const token = localStorage.getItem('crumbly_token')
+  const response = await fetch(`/api${path}`, {
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(options.headers || {}) },
+    ...options
+  })
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) throw new Error(data.message || 'Something went wrong')
+  return data
+}
+
+export const api = {
+  getRestaurants: (params = '') => request(`/restaurants${params}`),
+  getRestaurant: (id) => request(`/restaurants/${id}`),
+  login: (body) => request('/auth/login', { method: 'POST', body: JSON.stringify(body) }),
+  register: (body) => request('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
+  me: () => request('/auth/me'),
+  createOrder: (body) => request('/orders', { method: 'POST', body: JSON.stringify(body) }),
+  getOrders: () => request('/orders'),
+  getCoupons: () => request('/coupons'),
+  validateCoupon: (body) => request('/coupons/validate', { method: 'POST', body: JSON.stringify(body) }),
+  getCampusRestaurants: (params = '') => request(`/restaurants/campus${params}`),
+  createGroupPlan: (body) => request('/group-plan', { method: 'POST', body: JSON.stringify(body) }),
+  getFlexDrop: () => request('/flexdrop'),
+  joinFlexDrop: (body) => request('/flexdrop', { method: 'POST', body: JSON.stringify(body) }),
+  confirmCampusOrder: (body) => request('/confirm', { method: 'POST', body: JSON.stringify(body) }),
+  getRelay: (params = '?block=Hostel%20Block%20C') => request(`/relay${params}`),
+  relayAction: (body) => request('/relay', { method: 'POST', body: JSON.stringify(body) }),
+  examSurvival: (body) => request('/exam-survival', { method: 'POST', body: JSON.stringify(body) })
+}

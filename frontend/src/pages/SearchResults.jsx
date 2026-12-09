@@ -1,0 +1,7 @@
+import { useMemo } from 'react'
+import { Search, Sparkles } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import RestaurantCard from '../components/RestaurantCard'
+import { useStore } from '../context/StoreContext'
+
+export default function SearchResults() { const [params] = useSearchParams(); const query = params.get('q') || ''; const { restaurants } = useStore(); const results = useMemo(() => { const needle = query.toLowerCase(); return restaurants.filter((r) => !needle || r.name.toLowerCase().includes(needle) || r.cuisines.some((c) => c.toLowerCase().includes(needle)) || r.menu.some((f) => f.name.toLowerCase().includes(needle))) }, [restaurants, query]); return <div className="page-container search-page"><div className="search-page-hero"><p className="eyebrow">Find your next favourite</p><h1>Search results {query && <em>for “{query}”</em>}</h1><div className="large-search"><Search size={21} /><input autoFocus defaultValue={query} placeholder="Try “pizza”, “biryani” or a restaurant" /></div></div><div className="listing-count"><span>{results.length} restaurants found</span><span className="muted"><Sparkles size={14} /> Search by dish, cuisine or name</span></div>{results.length ? <div className="restaurant-grid restaurant-grid-large">{results.map((r) => <RestaurantCard restaurant={r} key={r.id} />)}</div> : <div className="empty-state"><span>🧭</span><h3>We couldn’t find that bite</h3><p>Try searching for a cuisine, dish, or one of our neighbourhoods.</p></div>}</div> }

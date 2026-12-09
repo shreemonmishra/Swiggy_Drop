@@ -1,0 +1,10 @@
+import { ArrowLeft, ChevronRight, Clock3, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { useStore } from '../context/StoreContext'
+import CartDrawer from '../components/CartDrawer'
+
+export default function Cart() {
+  const { cart, cartRestaurant, updateQuantity, clearCart } = useStore()
+  if (!cart.length) return <div className="page-container empty-cart"><div className="empty-cart-art"><ShoppingBag size={42} /></div><h1>Your cart is waiting</h1><p>Good things happen when you add a little something.</p><Link className="button button-dark" to="/restaurants">Browse restaurants</Link></div>
+  return <div className="page-container cart-page"><Link className="back-link" to="/restaurants"><ArrowLeft size={16} /> Keep browsing</Link><div className="cart-layout"><div className="cart-main"><div className="cart-restaurant"><div className="tiny-restaurant-image"><img src={cartRestaurant?.image} alt="" /></div><div><h3>{cartRestaurant?.name || cart[0].restaurantName}</h3><p><Clock3 size={14} /> Delivering to your location</p></div><ChevronRight size={18} /></div><div className="cart-items">{cart.map((item) => <div className="cart-item" key={item.id}><div><span className={`food-marker ${item.veg ? 'veg' : 'nonveg'}`} /><h3>{item.name}</h3><p>₹{item.price} each</p></div><div className="cart-quantity"><button className="touch-target" onClick={() => updateQuantity(item.id, -1)} aria-label={`Decrease ${item.name}`}><Minus size={14} /></button><strong className="tabular-nums">{item.quantity}</strong><button className="touch-target" onClick={() => updateQuantity(item.id, 1)} aria-label={`Increase ${item.name}`}><Plus size={14} /></button></div><strong className="cart-item-total tabular-nums">₹{item.price * item.quantity}</strong></div>)}</div><button className="clear-cart touch-target" onClick={clearCart}><Trash2 size={14} /> Clear cart</button><div className="cart-safety"><ShoppingBag size={20} /><div><strong>Single-restaurant cart lock</strong><p>Your group plan stays together so every person gets the same verified checkout.</p></div></div></div><CartDrawer /></div></div>
+}
