@@ -9,6 +9,9 @@ import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
 import Orders from './pages/Orders'
 import TrackOrder from './pages/TrackOrder'
+import PoolOrderHandoff from './pages/PoolOrderHandoff'
+import PoolHub from './pages/PoolHub'
+import { CravingAiPage, MessLedgerPage, HostelSplitsPage } from './pages/CampusFeaturePages'
 import Profile from './pages/Profile'
 import Offers from './pages/Offers'
 import Auth from './pages/Auth'
@@ -30,6 +33,11 @@ export default function App() {
       <Route path="/checkout" element={<Checkout />} />
       <Route path="/orders" element={<Orders />} />
       <Route path="/orders/:id" element={<TrackOrder />} />
+      <Route path="/orders/:id/pool-handoff" element={<PoolOrderHandoff />} />
+      <Route path="/pool-hub" element={<PoolHub />} />
+      <Route path="/craving-ai" element={<CravingAiPage />} />
+      <Route path="/mess-ledger" element={<MessLedgerPage />} />
+      <Route path="/hostel-splits" element={<HostelSplitsPage />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/offers" element={<Offers />} />
       <Route path="/auth" element={<Auth />} />

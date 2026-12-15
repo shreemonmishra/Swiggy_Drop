@@ -14,7 +14,7 @@ function formatCountdown(milliseconds) {
 }
 
 export default function CartDrawer({ children }) {
-  const { subtotal, packagingCharge, deliveryFee, platformFee, taxes, total, flexDrop, hasOpenPool, joinFlexDropPool, campusAddress, groupPlan } = useStore()
+  const { cart, user, subtotal, packagingCharge, deliveryFee, platformFee, taxes, total, flexDrop, hasOpenPool, joinFlexDropPool, campusAddress, groupPlan } = useStore()
   const [relayOpen, setRelayOpen] = useState(false)
   const [now, setNow] = useState(Date.now())
   const navigate = useNavigate()
@@ -26,6 +26,20 @@ export default function CartDrawer({ children }) {
   }, [])
   const poolRemaining = flexDrop?.poolRemainingMs ? Math.max(0, Number(flexDrop.poolRemainingMs) - (now - Number(flexDrop.loadedAt || now))) : 0
   const joinPool = () => joinFlexDropPool(1).catch(() => {})
+
+  if (!user || !cart.length) {
+    return <aside className="cart-drawer">
+      <div className="cart-drawer-body">
+        {children}
+        <div className="empty-state compact">
+          <span>🛒</span>
+          <h3>Your cart is empty</h3>
+          <p>{user ? 'Add items from a restaurant to view your bill.' : 'Sign in to add items and start an order.'}</p>
+          <button className="button button-dark" onClick={() => navigate(user ? '/restaurants' : '/auth')}>{user ? 'Browse restaurants' : 'Sign in'}</button>
+        </div>
+      </div>
+    </aside>
+  }
 
   return <aside className="cart-drawer">
     <div className="cart-drawer-body">

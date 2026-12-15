@@ -5,7 +5,13 @@ const request = async (path, options = {}) => {
     ...options
   })
   const data = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(data.message || 'Something went wrong')
+  if (!response.ok) {
+    const fallbackMsg =
+      response.status >= 500 && !data.message
+        ? 'Backend server is not reachable on port 4000. Start it with "npm run dev" in d:\\Swiggy\\Swiggy.'
+        : 'Something went wrong'
+    throw new Error(data.message || fallbackMsg)
+  }
   return data
 }
 
@@ -26,5 +32,6 @@ export const api = {
   confirmCampusOrder: (body) => request('/confirm', { method: 'POST', body: JSON.stringify(body) }),
   getRelay: (params = '?block=Hostel%20Block%20C') => request(`/relay${params}`),
   relayAction: (body) => request('/relay', { method: 'POST', body: JSON.stringify(body) }),
-  examSurvival: (body) => request('/exam-survival', { method: 'POST', body: JSON.stringify(body) })
+  examSurvival: (body) => request('/exam-survival', { method: 'POST', body: JSON.stringify(body) }),
+  generateAiCombo: (body) => request('/ai-combo/generate', { method: 'POST', body: JSON.stringify(body) })
 }

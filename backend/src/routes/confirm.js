@@ -92,11 +92,13 @@ router.post('/', async (req, res, next) => {
         securityCustody,
         billing: { itemsSubtotal, packagingCharge, platformFee, gstEstimate, deliveryFee, totalPayable },
         totalPayable,
+        eta: 5,
         paymentMethod: 'COD',
         paymentStatus: 'pending'
       },
       cart: cart.data,
       order,
+      eta: 5,
       liveOrderPlaced,
       deliveryMode,
       securityCustody,

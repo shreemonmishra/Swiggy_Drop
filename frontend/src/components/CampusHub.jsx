@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react'
-import { ChevronRight, GraduationCap, MoonStar, PackageCheck, ShieldCheck, Sparkles, Users, X } from 'lucide-react'
+import { ChevronRight, GraduationCap, MoonStar, PackageCheck, ShieldCheck, Sparkles, Users, Wallet, X } from 'lucide-react'
 import CampusFeatureStrip from './CampusFeatureStrip'
 import GroupOrderModal from './GroupOrderModal'
 import HostelRelayDrawer from './HostelRelayDrawer'
 import ExamSurvivalCard from './ExamSurvivalCard'
 import FlexDropSheet from './FlexDropSheet'
+import MessSkipLedgerCard from './MessSkipLedgerCard'
 import ResponsiveSheet from './ui/ResponsiveSheet'
 
 const FEATURES = [
   { id: 'group', title: 'Group Order & Split', stripTitle: 'AI Group Order', description: 'Pick mixed Veg/Non-Veg combos under budget & split UPI', icon: Users },
   { id: 'flexdrop', title: 'Hostel FlexDrop', description: 'Pool with your hostel block for ₹0 delivery', icon: PackageCheck },
   { id: 'relay', title: 'Hostel Relay', stripTitle: 'Hostel Relay ₹50 Bounty', description: 'Deliver 2 neighbor bags from the gate & earn ₹50 credit', icon: ShieldCheck },
-  { id: 'exam', title: 'Exam Night Survival', description: 'Late-night under-₹299 Instamart kits & hostel fallback', icon: MoonStar }
+  { id: 'exam', title: 'Exam Night Survival', description: 'Late-night under-₹299 Instamart kits & hostel fallback', icon: MoonStar },
+  { id: 'mess-skip', title: 'Mess-Skip & Pocket-Money', stripTitle: 'Mess-Skip +₹65', description: 'Trade skipped hostel mess meals for instant Campus Credits & split tabs', icon: Wallet }
 ]
 
 export default function CampusHub() {
@@ -39,5 +41,6 @@ export default function CampusHub() {
     <ResponsiveSheet isOpen={activeFeature === 'flexdrop'} onClose={closeFeature} eyebrow="Campus Hub · Hostel batching" title="Hostel FlexDrop"><FlexDropSheet /></ResponsiveSheet>
     <HostelRelayDrawer open={activeFeature === 'relay'} onClose={closeFeature} />
     <ExamSurvivalCard open={activeFeature === 'exam'} onClose={closeFeature} />
+    <MessSkipLedgerCard openSheet={activeFeature === 'mess-skip'} onCloseSheet={closeFeature} hideCard />
   </div>
 }

@@ -17,6 +17,8 @@ import flexDropRoutes from './routes/flexdrop.js'
 import confirmRoutes from './routes/confirm.js'
 import relayRoutes from './routes/relay.js'
 import examSurvivalRoutes from './routes/examSurvival.js'
+import aiComboRoutes from './routes/aiCombo.js'
+import poolRoutes from './routes/pool.js'
 
 const app = express()
 const server = http.createServer(app)
@@ -39,6 +41,8 @@ app.use('/api/flexdrop', flexDropRoutes)
 app.use('/api/confirm', confirmRoutes)
 app.use('/api/relay', relayRoutes)
 app.use('/api/exam-survival', examSurvivalRoutes)
+app.use('/api/ai-combo', aiComboRoutes)
+app.use('/api/pools', poolRoutes)
 app.use((error, _req, res, _next) => { console.error(error); res.status(500).json({ message: 'Something went wrong on the server' }) })
 io.on('connection', (socket) => { socket.on('order:watch', (orderId) => socket.join(`order:${orderId}`)); socket.on('disconnect', () => {}) })
 setOrderIo(io)
