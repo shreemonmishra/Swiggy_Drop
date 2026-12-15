@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock3, PackageCheck, Plus, ShieldCheck, Users, X } from 'lucide-react'
+import { CheckCircle2, Clock3, Coins, PackageCheck, Plus, ShieldCheck, Users, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../context/StoreContext'
@@ -15,10 +15,12 @@ function formatCountdown(milliseconds) {
 function orderTotal(order) { return Number(order.billing?.totalPayable ?? order.total ?? 0) }
 
 export default function MyOrdersDrawer() {
-  const { user, orders, ordersOpen, closeOrdersDrawer, restaurants, addItemsToOrder, verifySecurityCollection } = useStore()
+  const { user, orders, ordersOpen, closeOrdersDrawer, restaurants, addItemsToOrder, verifySecurityCollection, verifyNeighborPoolOrder, swiggyCashBalance } = useStore()
   const [now, setNow] = useState(Date.now())
   const [pickerOrderId, setPickerOrderId] = useState(null)
   const [collectionPin, setCollectionPin] = useState({})
+  const [neighborPin, setNeighborPin] = useState({})
+  const [neighborBusy, setNeighborBusy] = useState({})
   const [relayTelemetry, setRelayTelemetry] = useState(null)
   useEffect(() => {
     if (!ordersOpen) return undefined
@@ -37,9 +39,21 @@ export default function MyOrdersDrawer() {
     if (!order.flexDropPool?.isPooled) return false
     return order.status === 'POOL_OPEN_EDITABLE' && Number(order.flexDropPool.poolClosesAt) > now
   }) : []
+  const neighborOpportunities = relayTelemetry?.opportunities || []
+  const verifyNeighbor = async (relayOrderId) => {
+    setNeighborBusy((current) => ({ ...current, [relayOrderId]: true }))
+    try {
+      await verifyNeighborPoolOrder(relayOrderId, neighborPin[relayOrderId])
+      const next = await api.getRelay()
+      setRelayTelemetry(next)
+      setNeighborPin((current) => ({ ...current, [relayOrderId]: '' }))
+    } catch {}
+    setNeighborBusy((current) => ({ ...current, [relayOrderId]: false }))
+  }
   return <ResponsiveSheet isOpen={ordersOpen} onClose={closeOrdersDrawer} eyebrow="Campus delivery" title="My Orders" wide>
     <div className="my-orders-drawer">
       <div className="my-orders-intro"><div><strong>Track every hostel drop</strong><span>{activeOrders.length ? `${activeOrders.length} pool order${activeOrders.length > 1 ? 's' : ''} still open` : 'Your recent orders and gate custody history'}</span></div><span className="my-orders-live-dot" aria-label="Live updates" /></div>
+      {user && neighborOpportunities.length > 0 && <section className="neighbor-reward-card"><div className="neighbor-reward-heading"><div><strong>Deliver Neighbor Pool Orders</strong><small>Verify a recipient OTP and earn +₹25 Swiggy Cash</small></div><span><Coins size={14} /> ₹{swiggyCashBalance}</span></div>{neighborOpportunities.map((opportunity) => <div className="neighbor-reward-row" key={opportunity.relayOrderId}><div><strong>{opportunity.restaurantName || 'Pool order'}</strong><small>{opportunity.roomNumber} · {opportunity.bagCount || 1} sealed bag</small></div><OtpPinInput value={neighborPin[opportunity.relayOrderId] || ''} onChange={(value) => setNeighborPin((current) => ({ ...current, [opportunity.relayOrderId]: value }))} label="Neighbor delivery OTP" /><button className="small-button" disabled={(neighborPin[opportunity.relayOrderId] || '').length !== 4 || neighborBusy[opportunity.relayOrderId]} onClick={() => verifyNeighbor(opportunity.relayOrderId)}>{neighborBusy[opportunity.relayOrderId] ? 'Verifying…' : 'Verify · +₹25'}</button></div>)}</section>}
       {!user ? <div className="empty-state compact"><span>🧾</span><h3>Sign in to view your orders</h3><p>Your recent orders and gate custody history will appear here once you sign in.</p><Link className="button button-dark" to="/auth" onClick={closeOrdersDrawer}>Sign in</Link></div> : !orders.length && <div className="empty-state compact"><span>🧾</span><h3>No orders yet</h3><p>Your next campus meal will appear here.</p></div>}
       <div className="my-orders-list">{(user ? orders : []).map((order) => {
         const pool = order.flexDropPool
@@ -52,7 +66,7 @@ export default function MyOrdersDrawer() {
         const progress = pool?.targetCapacity ? Math.min(100, (Number(pool.participantsCount || 0) / pool.targetCapacity) * 100) : 0
         const custodyOrderId = custody?.orderId || order.id
         return <article className="my-order-card" key={order.id}>
-          <div className="my-order-card-heading"><div className="my-order-title"><span className="my-order-icon"><PackageCheck size={16} /></span><div><strong>{order.restaurantName || restaurant?.name || 'Campus kitchen'}</strong><small>{order.orderReference || order.id} · {new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</small></div></div><span className={`my-order-status ${editable ? 'open' : order.status === 'DELIVERED' || order.status === 'COLLECTED' ? 'delivered' : 'locked'}`}>{editable ? 'Pool open' : order.status === 'COLLECTED' ? 'Collected' : order.status === 'DELIVERED' ? 'Delivered' : custody ? 'Guard custody' : 'Preparing'}</span></div>
+          <div className="my-order-card-heading"><div className="my-order-title"><span className="my-order-icon"><PackageCheck size={16} /></span><div><strong>{order.restaurantName || restaurant?.name || 'Campus kitchen'}</strong><small>{order.orderReference || order.id} · {new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</small></div></div><span className={`my-order-status ${editable ? 'open' : order.status === 'DELIVERED' || order.status === 'COLLECTED' ? 'delivered' : 'locked'}`}>{editable ? 'Pool open' : order.status === 'COLLECTED' ? 'Collected' : order.status === 'DELIVERED' ? 'Delivered' : custody || order.status === 'AT_GATE_WITH_SECURITY_GUARD' ? 'Guard custody' : 'Preparing'}</span></div>
           {pool?.isPooled && editable && <div className="pool-countdown"><div><strong>⏳ Hostel Pool Open</strong><span>{formatCountdown(remaining)} left to add items with ₹0 pooled delivery</span></div><strong className="pool-timer tabular-nums">{formatCountdown(remaining)}</strong></div>}
           {pool?.isPooled && <GatePoolStatus order={order} poolState={poolState} now={now} />}
           {custody && <div className="relay-custody my-order-custody"><ShieldCheck size={18} /><div><strong>Security Guard Custody</strong><small>{custody.guardName} · {custody.gateName} · {custody.rackSlot}</small>{order.status === 'COLLECTED' || custody.collectionVerified ? <p className="green-text"><CheckCircle2 size={14} /> Collected successfully</p> : <><p>Collection OTP: <b>{custody.collectionOtp}</b>. Show this only to the guard.</p><div className="relay-input-row relay-otp-row"><OtpPinInput value={collectionPin[custodyOrderId] || ''} onChange={(value) => setCollectionPin((current) => ({ ...current, [custodyOrderId]: value }))} label="Collection OTP" /><button className="button button-outline" disabled={(collectionPin[custodyOrderId] || '').length !== 4} onClick={() => verifySecurityCollection(custodyOrderId, collectionPin[custodyOrderId])}><CheckCircle2 size={14} /> Verify collection</button></div></>}</div></div>}

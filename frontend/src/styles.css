@@ -355,6 +355,34 @@ h1 em, h2 em { font-family:'Playfair Display', Georgia, serif; font-weight:500; 
 .vertical-tab { border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.09); color:rgba(255,255,255,.88); border-radius:999px; min-height:38px; padding:0 15px; display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:700; white-space:nowrap; transition:.18s; }
 .vertical-tab:hover { background:rgba(255,255,255,.18); color:#fff; }
 .vertical-tab.active { background:#fff; color:#69082b; border-color:#fff; box-shadow:0 8px 20px rgba(24,2,12,.22); }
+
+/* Unified hostel pool and guard custody surfaces */
+.wallet-badge { display:inline-flex; align-items:center; gap:3px; padding:3px 6px; border-radius:999px; color:#087052; background:#e7f8f0; font-size:9px; font-weight:800; white-space:nowrap; }
+.checkout-pool-live, .checkout-guard-fallback { margin-top:12px; padding:14px; border:1px solid #bce6d5; border-radius:11px; color:#075d45; background:#effbf6; }
+.checkout-pool-live-heading, .checkout-guard-fallback { display:flex; align-items:flex-start; gap:10px; }
+.checkout-pool-live-heading > svg, .checkout-guard-fallback > svg { flex:0 0 auto; margin-top:2px; }
+.checkout-pool-live-heading > div, .checkout-guard-fallback > div { min-width:0; flex:1; }
+.checkout-pool-live-heading strong, .checkout-pool-live-heading small, .checkout-guard-fallback strong, .checkout-guard-fallback small { display:block; }
+.checkout-pool-live-heading strong, .checkout-guard-fallback strong { font-size:11px; }
+.checkout-pool-live-heading small, .checkout-guard-fallback small { margin-top:4px; color:var(--muted); font-size:9px; line-height:1.4; }
+.checkout-pool-live-heading > span, .checkout-guard-fallback > span { flex:0 0 auto; font-size:11px; font-weight:800; }
+.checkout-guard-fallback { border-color:#f0d29f; color:#87571f; background:#fff8ec; }
+.checkout-pool-benefits { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #ccebdd; color:#38806a; font-size:9px; font-weight:700; }
+.checkout-pool-benefits span { display:inline-flex; align-items:center; gap:4px; }
+.neighbor-reward-card { margin:0 0 16px; padding:14px; border:1px solid #bce6d5; border-radius:12px; background:#effbf6; }
+.neighbor-reward-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.neighbor-reward-heading strong, .neighbor-reward-heading small { display:block; }
+.neighbor-reward-heading strong { color:#075d45; font-size:12px; }
+.neighbor-reward-heading small { margin-top:4px; color:#4e806e; font-size:10px; }
+.neighbor-reward-heading > span { display:inline-flex; align-items:center; gap:4px; color:#087052; font-size:11px; font-weight:800; white-space:nowrap; }
+.neighbor-reward-row { display:flex; align-items:center; gap:10px; margin-top:11px; padding-top:11px; border-top:1px solid #ccebdd; }
+.neighbor-reward-row > div:first-child { min-width:0; flex:1; }
+.neighbor-reward-row strong, .neighbor-reward-row small { display:block; }
+.neighbor-reward-row strong { font-size:10px; }
+.neighbor-reward-row small { margin-top:3px; color:var(--muted); font-size:9px; }
+.neighbor-reward-row .otp-pin-input { flex:0 0 auto; }
+.orders-neighbor-card { max-width:820px; }
+@media (max-width:640px) { .wallet-badge { display:none; }.checkout-pool-live-heading, .checkout-guard-fallback { align-items:flex-start; }.neighbor-reward-row { align-items:flex-start; flex-wrap:wrap; }.neighbor-reward-row > div:first-child { flex-basis:100%; }.neighbor-reward-row .small-button { margin-left:auto; } }
 .hero-search-row { display:flex; align-items:center; gap:10px; }
 .hero-search-box { flex:1; min-width:0; height:48px; background:#fff; color:var(--ink); border-radius:14px; padding:0 6px 0 15px; display:flex; align-items:center; gap:10px; box-shadow:0 14px 30px rgba(26,3,14,.22); }
 .hero-search-box > svg { color:var(--muted); flex:0 0 auto; }

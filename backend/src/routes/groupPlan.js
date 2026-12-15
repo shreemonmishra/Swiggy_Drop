@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { callFoodMCP, resolveHostelAddress } from '../lib/mcp-client.js'
 import { buildGroupCombos } from '../lib/budget-solver.js'
-import { normalizeScheduledSlot } from '../lib/batch-engine.js'
+import { normalizeScheduledSlot } from '../lib/pool-relay-engine.js'
 
 const router = Router()
 

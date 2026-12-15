@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { getSimulationFixtures, resolveHostelAddress } from '../lib/mcp-client.js'
-import { configureHostelPoolState, getFlexDropPool, getHostelPoolState, joinFlexDrop } from '../lib/batch-engine.js'
+import { configureHostelPoolState, getFlexDropPool, getHostelPoolState, joinFlexDrop } from '../lib/pool-relay-engine.js'
 
 const router = Router()
 

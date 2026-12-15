@@ -6,7 +6,7 @@ import CampusHub from './CampusHub'
 import MyOrdersDrawer from './MyOrdersDrawer'
 
 export default function Header() {
-  const { cart, location, setLocation, user, signOut, notify, orders, openOrdersDrawer } = useStore()
+  const { cart, location, setLocation, user, signOut, notify, orders, openOrdersDrawer, swiggyCashBalance } = useStore()
   const openPoolCount = user ? orders.filter((order) => order.status === 'POOL_OPEN_EDITABLE' && order.flexDropPool?.isPooled).length : 0
   const cartItemCount = user ? cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0) : 0
   const totalNotifications = openPoolCount + cartItemCount
@@ -129,6 +129,7 @@ export default function Header() {
               >
                 <span className="account-avatar" aria-hidden="true">{firstName[0]?.toUpperCase() || 'U'}</span>
                 <span className="account-trigger-name">{firstName}</span>
+                <span className="wallet-badge" title="Swiggy Cash balance"><Wallet size={12} /> ₹{swiggyCashBalance}</span>
                 {totalNotifications > 0 && <span className="account-trigger-badge">{totalNotifications}</span>}
                 <ChevronDown size={15} className="account-chevron" />
               </button>

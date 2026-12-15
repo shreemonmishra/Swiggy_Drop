@@ -69,9 +69,11 @@ export function OpsTelemetryProvider({ children }) {
     const results = []
     const failures = []
     const calls = [
-      ['group-plan', () => api.createGroupPlan({ headcount: 4, vegCount: 2, nonVegCount: 2, maxBudget: 800, flexDropActive: true, scheduledSlot: 'NOW' })],
-      ['flexdrop', () => api.getFlexDrop()],
-      ['relay', () => api.getRelay()]
+      ['food-mcp', () => api.createGroupPlan({ headcount: 4, vegCount: 2, nonVegCount: 2, maxBudget: 800, flexDropActive: true, scheduledSlot: 'NOW' })],
+      ['instamart-mcp', () => api.examSurvival({ isLateNightMode: true, maxBudget: 299, query: 'exam night' })],
+      ['dineout-mcp', () => api.getDineout()],
+      ['open-pool', () => api.getPool()],
+      ['guard-custody', () => api.getRelay('?hasOpenPool=false')]
     ]
     try {
       for (const [name, call] of calls) {

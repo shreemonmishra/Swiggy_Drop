@@ -1,7 +1,14 @@
 import { Router } from 'express'
 import { callFoodMCP, getSimulationFixtures, resolveHostelAddress } from '../lib/mcp-client.js'
-import { configureHostelPoolState, getHostelPoolState, normalizeScheduledSlot, scheduledSlotLabel } from '../lib/batch-engine.js'
-import { createSecurityCustody } from '../lib/relay-engine.js'
+import {
+  configureHostelPoolState,
+  getFlexDropPool,
+  getHostelPoolState,
+  joinFlexDrop,
+  normalizeScheduledSlot,
+  scheduledSlotLabel,
+  createSecurityCustody
+} from '../lib/pool-relay-engine.js'
 
 const router = Router()
 const CONFIRM_LITERAL = 'EXPLICIT_USER_CONFIRM'
@@ -18,33 +25,42 @@ function normalizeItems(items) {
   return normalized
 }
 
-async function currentHostelPool(req) {
+async function configureFromFixtures(req) {
   const fixtures = await getSimulationFixtures()
   const fixturePool = fixtures.hostelPoolState || {}
-  const requested = req.body.hasOpenPool
-  const hasOpenPool = requested === undefined ? fixturePool.hasOpenPool !== false : requested === true
+  const requested = req.body?.hasOpenPool
+  const hasOpenPool = requested === undefined ? fixturePool.hasOpenPool !== false : String(requested) === 'true'
   configureHostelPoolState({ ...fixturePool, hasOpenPool })
   return getHostelPoolState()
 }
 
 router.post('/', async (req, res, next) => {
-  if (req.body.userConfirmed !== CONFIRM_LITERAL) return res.status(400).json({ message: `Confirmation must equal ${CONFIRM_LITERAL}` })
+  // INV-2: an order cannot be placed without an explicit user confirmation token.
+  if (req.body?.userConfirmed !== CONFIRM_LITERAL) return res.status(403).json({ message: `Confirmation must equal ${CONFIRM_LITERAL}`, code: 'INV-2' })
   try {
     const items = normalizeItems(req.body.items)
-    const totalPayable = Number(req.body.totalPayable)
-    if (!items || !Number.isFinite(totalPayable) || totalPayable <= 0 || totalPayable > 1000) return res.status(400).json({ message: 'A valid item list and totalPayable up to ₹1,000 are required' })
+    const submittedTotal = Number(req.body.totalPayable)
+    if (!items || !Number.isFinite(submittedTotal) || submittedTotal < 0 || submittedTotal > 1000) return res.status(400).json({ message: 'A valid item list and totalPayable up to ₹1,000 are required' })
     const itemsSubtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
     const packagingCharge = 15
     const gstEstimate = Math.round(itemsSubtotal * 0.05)
-    const pool = await currentHostelPool(req)
-    const hasOpenPool = pool.hasOpenPool === true
+    const pool = await configureFromFixtures(req)
+    const address = await resolveHostelAddress('food')
+    const livePool = getFlexDropPool({
+      addressId: address.addressId,
+      gateLabel: pool.gateName || address.label,
+      hostelBlock: pool.hostelBlock,
+      capacity: pool.targetCapacity
+    })
+    const hasOpenPool = livePool.hasOpenPool === true && livePool.canJoinOrAdd !== false
     const deliveryMode = hasOpenPool ? 'POOL_RELAY' : 'SECURITY_GUARD'
     const deliveryFee = hasOpenPool ? 0 : Number(pool.deliveryFeeWaived || 35)
     const platformFee = 6
-    const expectedTotal = itemsSubtotal + packagingCharge + gstEstimate + deliveryFee + platformFee
-    if (totalPayable !== expectedTotal) return res.status(400).json({ message: 'totalPayable does not match the deterministic all-in item, packaging, tax and delivery calculation' })
+    const baseTotal = itemsSubtotal + packagingCharge + gstEstimate + deliveryFee + platformFee
+    const campusCreditDiscount = Math.min(baseTotal, Math.max(0, Number(req.body.campusCreditDiscount || 0)))
+    const expectedTotal = baseTotal - campusCreditDiscount
+    if (submittedTotal !== expectedTotal) return res.status(400).json({ message: 'totalPayable does not match the deterministic all-in item, packaging, tax and delivery calculation' })
     const scheduledSlot = normalizeScheduledSlot(req.body.scheduledSlot)
-    const address = await resolveHostelAddress()
     const cart = await callFoodMCP('update_food_cart', {
       addressId: address.addressId,
       restaurantId: req.body.restaurantId,
@@ -68,6 +84,18 @@ router.post('/', async (req, res, next) => {
       if (placed.trace) traces.push(placed.trace)
     }
     const orderReference = order?.orderReference || `SIM-CAMPUS-${Date.now().toString().slice(-8)}`
+    const joinedPool = hasOpenPool
+      ? joinFlexDrop({
+          addressId: address.addressId,
+          gateLabel: pool.gateName || address.label,
+          hostelBlock: pool.hostelBlock,
+          participantId: req.body.participantId || req.user?.id || orderReference,
+          displayName: req.body.displayName || req.user?.name || req.body.recipientName || 'Campus group',
+          people: req.body.people || 1,
+          orderId: orderReference,
+          capacity: pool.targetCapacity
+        })
+      : null
     const securityCustody = hasOpenPool ? null : createSecurityCustody({
       orderId: orderReference,
       orderReference,
@@ -78,6 +106,7 @@ router.post('/', async (req, res, next) => {
       gateName: pool.gateName,
       guardName: pool.guardName
     })
+    const poolReceipt = joinedPool || livePool
     res.json({
       confirmationReceipt: {
         confirmation: CONFIRM_LITERAL,
@@ -88,10 +117,10 @@ router.post('/', async (req, res, next) => {
         scheduledSlot,
         scheduledSlotLabel: scheduledSlotLabel(scheduledSlot),
         deliveryMode,
-        hostelPool: { hasOpenPool, hostelBlock: pool.hostelBlock, gateName: pool.gateName, participantsCount: pool.participantsCount || 0, targetCapacity: pool.targetCapacity, poolRemainingMs: pool.poolRemainingMs || null },
+        hostelPool: { hasOpenPool, hostelBlock: poolReceipt.hostelBlock, gateName: poolReceipt.gateName || pool.gateName, poolId: poolReceipt.poolId, participantsCount: poolReceipt.participantsCount || 0, targetCapacity: poolReceipt.targetCapacity, poolRemainingMs: poolReceipt.poolRemainingMs || null, poolClosesAt: poolReceipt.poolClosesAt || null },
         securityCustody,
-        billing: { itemsSubtotal, packagingCharge, platformFee, gstEstimate, deliveryFee, totalPayable },
-        totalPayable,
+        billing: { itemsSubtotal, packagingCharge, platformFee, gstEstimate, deliveryFee, campusCreditDiscount, totalPayable: submittedTotal },
+        totalPayable: submittedTotal,
         eta: 5,
         paymentMethod: 'COD',
         paymentStatus: 'pending'
@@ -105,7 +134,7 @@ router.post('/', async (req, res, next) => {
       liveOrderEnabled: process.env.EXECUTE_LIVE_COD_ORDER === 'true',
       degraded: Boolean(address.degraded || cart.degraded || (order && process.env.EXECUTE_LIVE_COD_ORDER === 'true' && !liveOrderPlaced)),
       traces,
-      unitEconomics: { riderMinutesSaved: hasOpenPool ? 14 : 0, deliveryCostDelta: hasOpenPool ? -24 : 0, aovLift: totalPayable, netMarginDelta: hasOpenPool ? 37 : 12 }
+      unitEconomics: { riderMinutesSaved: hasOpenPool ? 14 : 0, deliveryCostDelta: hasOpenPool ? -24 : 0, aovLift: submittedTotal, netMarginDelta: hasOpenPool ? 37 : 12 }
     })
   } catch (error) {
     next(error)

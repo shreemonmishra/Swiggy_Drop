@@ -1,14 +1,17 @@
 import { Router } from 'express'
 import { callSwiggyMCP, getSimulationFixtures, resolveHostelAddress } from '../lib/mcp-client.js'
-import { configureHostelPoolState, getHostelPoolState, getLinkedFlexDropPool } from '../lib/batch-engine.js'
 import {
   claimRelayOrders,
+  configureHostelPoolState,
+  getHostelPoolState,
+  getLinkedFlexDropPool,
   getRelaySnapshot,
   seedRelayOrders,
   verifyDoorstepPin,
   verifyGateHandoff,
+  verifyNeighborPoolOrder,
   verifySecurityCollection
-} from '../lib/relay-engine.js'
+} from '../lib/pool-relay-engine.js'
 
 const router = Router()
 
@@ -80,6 +83,7 @@ router.post('/', async (req, res, next) => {
     if (action === 'CLAIM_ORDERS') result = { orders: claimRelayOrders({ runner, orderIds: req.body.orderIds }) }
     else if (action === 'VERIFY_GATE_HANDOFF') result = { orders: verifyGateHandoff({ runner, orderIds: req.body.orderIds, batchHandoffOtp: req.body.batchHandoffOtp, sealPhotoConfirmed: req.body.sealPhotoConfirmed }) }
     else if (action === 'VERIFY_DOORSTEP_PIN') result = verifyDoorstepPin({ runner, relayOrderId: req.body.relayOrderId, recipientPin: req.body.recipientPin })
+    else if (action === 'VERIFY_NEIGHBOR_OTP') result = verifyNeighborPoolOrder({ runner, relayOrderId: req.body.relayOrderId, recipientPin: req.body.recipientPin })
     else if (action === 'VERIFY_SECURITY_COLLECTION') result = verifySecurityCollection({ orderId: req.body.orderId || req.body.relayOrderId, collectionOtp: req.body.collectionOtp || req.body.recipientPin })
     else return res.status(400).json({ message: 'Unsupported relay action' })
     const snapshot = await snapshotFor(req, fixtures, address)

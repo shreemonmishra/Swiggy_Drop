@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url'
 
 export const FOOD_MCP_URL = 'https://mcp.swiggy.com/food'
 export const IM_MCP_URL = 'https://mcp.swiggy.com/im'
-const ENDPOINTS = { food: FOOD_MCP_URL, im: IM_MCP_URL }
+export const DINEOUT_MCP_URL = 'https://mcp.swiggy.com/dineout'
+const ENDPOINTS = { food: FOOD_MCP_URL, im: IM_MCP_URL, dineout: DINEOUT_MCP_URL }
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const fixturePath = path.resolve(__dirname, '../../data/simulation-fixtures.json')
 let fixturePromise
@@ -104,6 +105,15 @@ function fallbackFor(domain, toolName, args, fixtures) {
   if (domain === 'food' && toolName === 'place_food_order') return { orderReference: `SIM-${Date.now().toString().slice(-8)}`, status: 'SIMULATED_ONLY' }
   if (domain === 'food' && toolName === 'get_food_delivery_status') return { orderReference: args?.orderReference, status: 'AT_GATE_READY_FOR_DROP', degraded: true }
   if (domain === 'im' && toolName === 'search_products') return productSearch(fixtures, args)
+  if (domain === 'dineout' && toolName === 'search_restaurants_dineout') {
+    const query = String(args?.query || args?.searchQuery || '').trim().toLowerCase()
+    const deals = (fixtures.dineoutDeals || []).filter((deal) => !query || `${deal.name} ${deal.venue} ${deal.area} ${deal.cuisine}`.toLowerCase().includes(query))
+    return { restaurants: deals.length ? deals : (fixtures.dineoutDeals || []) }
+  }
+  if (domain === 'dineout' && toolName === 'get_available_slots') {
+    const deal = (fixtures.dineoutDeals || []).find((item) => item.dealId === args?.dealId || item.restaurantId === args?.restaurantId) || fixtures.dineoutDeals?.[0]
+    return { dealId: deal?.dealId, slots: deal?.availableSlots || [] }
+  }
   if (domain === 'im' && toolName === 'update_cart') {
     const subtotal = cartSubtotal(args)
     return { cartId: 'sim-im-cart-campus', synced: subtotal >= 99, subtotal, minimumOrder: 99, valid: subtotal >= 99, items: args?.items || [], addressId: args?.addressId }
@@ -172,6 +182,10 @@ export const safeMCPCall = callSwiggyMCP
 
 export async function callFoodMCP(toolName, args = {}) {
   return callSwiggyMCP('food', toolName, args)
+}
+
+export async function callDineoutMCP(toolName, args = {}) {
+  return callSwiggyMCP('dineout', toolName, args)
 }
 
 export async function resolveHostelAddress(domain = 'food') {

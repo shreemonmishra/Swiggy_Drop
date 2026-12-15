@@ -14,12 +14,14 @@ function formatCountdown(milliseconds) {
 }
 
 export default function CartDrawer({ children }) {
-  const { cart, user, subtotal, packagingCharge, deliveryFee, platformFee, taxes, total, flexDrop, hasOpenPool, joinFlexDropPool, campusAddress, groupPlan } = useStore()
+  const { cart, user, subtotal, packagingCharge, deliveryFee, platformFee, taxes, total, flexDrop, hasOpenPool, joinFlexDropPool, refreshFlexDrop, campusAddress, groupPlan } = useStore()
   const [relayOpen, setRelayOpen] = useState(false)
+  useEffect(() => { if (user && cart.length) refreshFlexDrop().catch(() => {}) }, [user, cart.length])
   const [now, setNow] = useState(Date.now())
   const navigate = useNavigate()
   const headcount = Number(groupPlan?.constraints?.headcount || 0)
-  const perPerson = headcount > 0 ? Math.ceil(total / headcount) : 0
+  const splitPeople = headcount > 0 ? headcount : Number(flexDrop?.participantsCount || 1)
+  const perPerson = total > 0 ? Math.ceil(total / Math.max(1, splitPeople)) : 0
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
@@ -46,8 +48,8 @@ export default function CartDrawer({ children }) {
       {children}
       <div className="cart-campus-controls">
         <div className="cart-control-heading"><span><Clock3 size={15} /> Hostel delivery routing</span><small>{campusAddress?.label || 'Hostel Block B · Main Gate #2'}</small></div>
-        {hasOpenPool ? <div className="cart-pool-live"><div><strong>15-minute Hostel Pool is open</strong><small>{formatCountdown(poolRemaining || flexDrop?.poolRemainingMs)} left · {flexDrop?.participantsCount || 0}/{flexDrop?.targetCapacity || 6} participants · student runner relay</small></div><strong className="green-text">₹0 delivery</strong></div> : <div className="cart-custody-fallback"><ShieldCheck size={17} /><div><strong>Security Guard Custody fallback</strong><small>No pool is open. Your tamper-sealed bag will be placed at {flexDrop?.gateName || 'Main Gate #2 Security Cabin'} with a collection OTP.</small></div></div>}
-        {headcount > 0 && <div className="cart-split-row"><span><Users size={14} /> Per-person UPI split</span><strong className="tabular-nums">₹{perPerson} × {headcount}</strong></div>}
+        {hasOpenPool ? <div className="cart-pool-live"><div><strong>15-minute Hostel Pool is open</strong><small>{formatCountdown(poolRemaining || flexDrop?.poolRemainingMs)} left · {flexDrop?.participantsCount || 0}/{flexDrop?.targetCapacity || 6} participants · student runner relay</small></div><strong className="green-text">₹0 delivery</strong></div> : <div className="cart-custody-fallback"><ShieldCheck size={17} /><div><strong>Security Guard Custody fallback</strong><small>No pool is open. Your tamper-sealed bag will be placed at {flexDrop?.gateName || 'Main Gate #2 Security Cabin'} · <b>Main Gate #2 • Rack B-2</b> with a four-digit collection OTP.</small></div></div>}
+        {(hasOpenPool || headcount > 0) && <div className="cart-split-row"><span><Users size={14} /> Per-person UPI split</span><strong className="tabular-nums">₹{perPerson} × {splitPeople}</strong></div>}
         {!hasOpenPool && flexDrop === null && <button className="button button-outline" onClick={joinPool}>Check for an open pool</button>}
         <button className="relay-manage-button touch-target" onClick={() => setRelayOpen(true)}><ShieldCheck size={14} /> Open Pool &amp; Gate Custody</button>
       </div>

@@ -1,91 +1,75 @@
 import { Router } from 'express'
-import { optionalAuth } from '../middleware/auth.js'
+import { getSimulationFixtures, resolveHostelAddress } from '../lib/mcp-client.js'
+import {
+  claimPoolPicker,
+  configureHostelPoolState,
+  getFlexDropPool,
+  getHostelPoolState,
+  joinFlexDrop
+} from '../lib/pool-relay-engine.js'
 
 const router = Router()
 
-const pools = [
-  {
-    poolId: 'POOL-GATE2-B',
-    label: 'Main Gate #2 · Hostel Block B',
-    slotsFilled: 2,
-    targetCapacity: 3,
-    etaMins: 5,
-    status: 'OPEN',
-    pickerName: null,
-    riderHandoverOtp: '4829',
-    orderIds: ['ORD-POOL-8821', 'ORD-POOL-8824']
-  },
-  {
-    poolId: 'POOL-TECH-A',
-    label: 'Tech Park Tower A · Lobby Desk',
-    slotsFilled: 1,
-    targetCapacity: 3,
-    etaMins: 5,
-    status: 'OPEN',
-    pickerName: null,
-    riderHandoverOtp: '4829',
-    orderIds: ['ORD-POOL-9102']
-  },
-  {
-    poolId: 'POOL-LIB-01',
-    label: 'Library Atrium · Drop Point',
-    slotsFilled: 1,
-    targetCapacity: 3,
-    etaMins: 5,
-    status: 'OPEN',
-    pickerName: null,
-    riderHandoverOtp: '4829',
-    orderIds: ['ORD-POOL-9205']
-  }
-]
-
-router.get('/', (_req, res) => {
-  res.json({ ok: true, pools })
-})
-
-router.post('/join-or-create', optionalAuth, (req, res) => {
-  const { mode = 'join', poolId, label = 'Workspace / Hostel Drop Point', orderId } = req.body || {}
-  if (mode === 'create') {
-    const created = {
-      poolId: `POOL-${Date.now().toString(36).toUpperCase()}`,
-      label,
-      slotsFilled: 1,
-      targetCapacity: 3,
-      etaMins: 5,
-      status: 'OPEN',
-      pickerName: null,
-      riderHandoverOtp: '4829',
-      orderIds: orderId ? [orderId] : [`ORD-POOL-${Date.now().toString().slice(-4)}`]
-    }
-    pools.unshift(created)
-    return res.status(201).json({ ok: true, pool: created })
-  }
-
-  const target = pools.find((p) => p.poolId === poolId) || pools[0]
-  if (target && target.slotsFilled < target.targetCapacity) {
-    target.slotsFilled += 1
-    if (orderId && !target.orderIds.includes(orderId)) target.orderIds.push(orderId)
-  }
-  return res.json({ ok: true, pool: target })
-})
-
-router.post('/:poolId/claim-picker', optionalAuth, (req, res) => {
-  const target = pools.find((p) => p.poolId === req.params.poolId)
-  const pickerName = req.body?.pickerName || req.user?.name || 'You (Primary Picker)'
-  if (target) {
-    target.pickerName = pickerName
-    target.status = 'PICKER_CLAIMED'
-  }
-  res.json({
-    ok: true,
-    pool: target || {
-      poolId: req.params.poolId,
-      label: 'Main Gate #2 · Hostel Block B',
-      pickerName,
-      status: 'PICKER_CLAIMED',
-      riderHandoverOtp: '4829'
-    }
+async function livePool(req) {
+  const fixtures = await getSimulationFixtures()
+  const fixturePool = fixtures.hostelPoolState || {}
+  const requested = req.query?.hasOpenPool ?? req.body?.hasOpenPool
+  configureHostelPoolState({
+    ...fixturePool,
+    hasOpenPool: requested === undefined ? fixturePool.hasOpenPool !== false : String(requested) === 'true'
   })
+  const address = await resolveHostelAddress('food')
+  const hostelPoolState = getHostelPoolState()
+  const pool = getFlexDropPool({
+    addressId: address.addressId,
+    gateLabel: hostelPoolState.gateName || address.label,
+    hostelBlock: hostelPoolState.hostelBlock,
+    capacity: hostelPoolState.targetCapacity
+  })
+  return { fixtures, address, hostelPoolState, pool }
+}
+
+router.get('/', async (req, res, next) => {
+  try {
+    const { address, hostelPoolState, pool } = await livePool(req)
+    res.json({
+      ok: true,
+      pool,
+      pools: [pool],
+      hostelPoolState,
+      addressId: address.addressId,
+      addressLabel: address.label,
+      degraded: address.degraded,
+      traces: [address.trace].filter(Boolean),
+      unitEconomics: { riderMinutesSaved: pool.totalPeople * 14, deliveryCostDelta: -(pool.totalPeople * 24), aovLift: pool.totalPeople * 180, netMarginDelta: pool.totalPeople * 37 }
+    })
+  } catch (error) { next(error) }
+})
+
+router.post('/join-or-create', async (req, res, next) => {
+  try {
+    const { address, hostelPoolState } = await livePool(req)
+    const pool = joinFlexDrop({
+      addressId: address.addressId,
+      gateLabel: hostelPoolState.gateName || address.label,
+      hostelBlock: hostelPoolState.hostelBlock,
+      participantId: req.body?.participantId || req.user?.id || 'campus-student',
+      displayName: req.body?.displayName || req.user?.name || 'Campus group',
+      people: req.body?.people,
+      orderId: req.body?.orderId,
+      capacity: hostelPoolState.targetCapacity
+    })
+    res.status(req.body?.mode === 'create' ? 201 : 200).json({ ok: true, pool, hostelPoolState, addressId: address.addressId, addressLabel: address.label, deliveryFee: 0, degraded: address.degraded, traces: [address.trace].filter(Boolean) })
+  } catch (error) { next(error) }
+})
+
+router.post('/:poolId/claim-picker', async (req, res, next) => {
+  try {
+    await livePool(req)
+    const pool = claimPoolPicker({ poolId: req.params.poolId, pickerName: req.body?.pickerName || 'You (Primary Picker)' })
+    if (!pool) return res.status(404).json({ ok: false, message: 'Hostel pool was not found' })
+    res.json({ ok: true, pool })
+  } catch (error) { next(error) }
 })
 
 export default router

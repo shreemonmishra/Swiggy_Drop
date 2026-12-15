@@ -234,6 +234,44 @@
     { "spinId": "spin-lays", "skuId": "sku-lays", "name": "Lay's Classic Salted", "category": "Midnight Snacks", "price": 20, "weight": "50 g", "isVeg": true, "inStock": true },
     { "spinId": "spin-popcorn", "skuId": "sku-popcorn", "name": "Act II Instant Popcorn", "category": "Midnight Snacks", "price": 35, "weight": "70 g", "isVeg": true, "inStock": true }
   ],
+  "dineoutDeals": [
+    {
+      "dealId": "dineout-social-koramangala",
+      "restaurantId": "dineout-social-koramangala",
+      "name": "Social Koramangala · Student Table Deal",
+      "venue": "Social, 80 Feet Road",
+      "area": "Koramangala",
+      "cuisine": "Modern Indian · Cafe",
+      "rating": 4.5,
+      "studentDeal": "25% off the group bill for 4+ students",
+      "groupSize": "4–8 students",
+      "availableSlots": ["18:30", "20:00", "21:30"]
+    },
+    {
+      "dealId": "dineout-toit-indiranagar",
+      "restaurantId": "dineout-toit-indiranagar",
+      "name": "Toit Indiranagar · Campus Crew Combo",
+      "venue": "Toit, 100 Feet Road",
+      "area": "Indiranagar",
+      "cuisine": "Brewpub · North Indian",
+      "rating": 4.6,
+      "studentDeal": "Complimentary fries with a 6-person table booking",
+      "groupSize": "4–10 students",
+      "availableSlots": ["19:00", "20:30", "22:00"]
+    },
+    {
+      "dealId": "dineout-third-wave-hsr",
+      "restaurantId": "dineout-third-wave-hsr",
+      "name": "Third Wave Coffee HSR · Study Table Pass",
+      "venue": "Third Wave Coffee, 27th Main",
+      "area": "HSR Layout",
+      "cuisine": "Coffee · Bakery",
+      "rating": 4.4,
+      "studentDeal": "Flat ₹150 off a group bill above ₹799",
+      "groupSize": "2–6 students",
+      "availableSlots": ["16:00", "18:00", "20:00"]
+    }
+  ],
   "hostelPoolState": {
     "hostelBlock": "Hostel Block B",
     "gateName": "Main Gate #2 Security Cabin",
@@ -243,6 +281,7 @@
     "bountyPerDrop": 25,
     "hasOpenPool": true,
     "poolWindowMinutes": 15,
+    "guardRackSlot": "Main Gate #2 • Rack B-2",
     "seededPoolOrders": [
       {
         "orderId": "ORD-8821",

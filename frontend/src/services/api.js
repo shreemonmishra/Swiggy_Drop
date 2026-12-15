@@ -29,9 +29,13 @@ export const api = {
   createGroupPlan: (body) => request('/group-plan', { method: 'POST', body: JSON.stringify(body) }),
   getFlexDrop: () => request('/flexdrop'),
   joinFlexDrop: (body) => request('/flexdrop', { method: 'POST', body: JSON.stringify(body) }),
+  getPool: (params = '') => request(`/pool${params}`),
+  joinPool: (body) => request('/pool/join-or-create', { method: 'POST', body: JSON.stringify(body) }),
   confirmCampusOrder: (body) => request('/confirm', { method: 'POST', body: JSON.stringify(body) }),
   getRelay: (params = '?block=Hostel%20Block%20C') => request(`/relay${params}`),
   relayAction: (body) => request('/relay', { method: 'POST', body: JSON.stringify(body) }),
+  verifyNeighborPoolOrder: (body) => request('/relay', { method: 'POST', body: JSON.stringify({ ...body, action: 'VERIFY_NEIGHBOR_OTP' }) }),
+  getDineout: (params = '') => request(`/dineout${params}`),
   examSurvival: (body) => request('/exam-survival', { method: 'POST', body: JSON.stringify(body) }),
   generateAiCombo: (body) => request('/ai-combo/generate', { method: 'POST', body: JSON.stringify(body) })
 }

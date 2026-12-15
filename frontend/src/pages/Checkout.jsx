@@ -1,12 +1,18 @@
-import { useState } from 'react'
-import { ArrowLeft, Briefcase, Check, ChevronRight, CreditCard, DoorOpen, Home, MapPin, Plus, ShieldCheck, Smartphone, Users, Wallet, WalletCards } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ArrowLeft, Briefcase, Check, ChevronRight, Clock3, CreditCard, DoorOpen, Home, MapPin, Plus, ShieldCheck, Smartphone, Users, Wallet, WalletCards } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useStore } from '../context/StoreContext'
 import { Bill } from './_shared'
 
+function formatCountdown(milliseconds) {
+  const seconds = Math.max(0, Math.ceil(Number(milliseconds || 0) / 1000))
+  return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
+}
+
 export default function Checkout() {
-  const { cart, user, notify, placeOrder, subtotal, packagingCharge, deliveryFee, platformFee, taxes, total, messSkipState, applyCampusCreditsToCart, campusCreditDiscount, payableTotal, availablePools, selectedPoolOption, selectPoolOption } = useStore()
+  const { cart, user, notify, placeOrder, subtotal, packagingCharge, deliveryFee, platformFee, taxes, total, messSkipState, applyCampusCreditsToCart, campusCreditDiscount, payableTotal, flexDrop, hasOpenPool, refreshFlexDrop } = useStore()
   const navigate = useNavigate()
+  useEffect(() => { refreshFlexDrop().catch(() => {}) }, [])
   const [address, setAddress] = useState('12, 5th Main Road, Indiranagar, Bengaluru')
   const [payment, setPayment] = useState('COD')
   const [coupon, setCoupon] = useState('')
@@ -40,59 +46,23 @@ export default function Checkout() {
           <div className="checkout-section-heading">
             <span className="step-number">4</span>
             <div>
-              <h3>Pool Delivery / Collect From Pool</h3>
-              <p>Join an open 2–3 order pool, start a new pool, or choose standard individual delivery.</p>
+              <h3>Hostel Pool &amp; Guard Custody</h3>
+              <p>One live routing decision for every campus order.</p>
             </div>
           </div>
-          <div className="pool-selector-list">
-            {availablePools.map((pool) => {
-              const active = selectedPoolOption?.mode === 'join' && selectedPoolOption?.poolId === pool.poolId
-              return (
-                <button
-                  type="button"
-                  key={pool.poolId}
-                  className={`pool-selector-option ${active ? 'selected' : ''}`}
-                  onClick={() => selectPoolOption({ mode: 'join', poolId: pool.poolId, label: pool.label })}
-                >
-                  <Users size={16} />
-                  <span>
-                    <strong>{pool.label}</strong>
-                    <small>{pool.slotsFilled}/{pool.targetCapacity} slots filled · Est. {pool.etaMins} mins</small>
-                  </span>
-                  {active && <Check size={16} />}
-                </button>
-              )
-            })}
-            <button
-              type="button"
-              className={`pool-selector-option ${selectedPoolOption?.mode === 'create' ? 'selected' : ''}`}
-              onClick={() => selectPoolOption({ mode: 'create', poolId: `POOL-${Date.now().toString(36).toUpperCase()}`, label: 'New 3-Order Pool · Your Drop Point' })}
-            >
-              <Plus size={16} />
-              <span>
-                <strong>Start a New 2–3 Order Pool</strong>
-                <small>Become Primary Picker &amp; earn +₹25 Swiggy Cash</small>
-              </span>
-              {selectedPoolOption?.mode === 'create' && <Check size={16} />}
-            </button>
-            <button
-              type="button"
-              className={`pool-selector-option ${selectedPoolOption?.mode === 'standard' ? 'selected' : ''}`}
-              onClick={() => selectPoolOption({ mode: 'standard', poolId: null, label: 'Standard Individual Delivery' })}
-            >
-              <Home size={16} />
-              <span>
-                <strong>Standard Individual Delivery</strong>
-                <small>Deliver directly without pooling</small>
-              </span>
-              {selectedPoolOption?.mode === 'standard' && <Check size={16} />}
-            </button>
-          </div>
+          {hasOpenPool ? (
+            <div className="checkout-pool-live">
+              <div className="checkout-pool-live-heading"><Users size={18} /><div><strong>15-minute Hostel Pool is open</strong><small>{flexDrop?.gateName || 'Hostel Block B'} · {flexDrop?.participantsCount || 0}/{flexDrop?.targetCapacity || 3} participants</small></div><span className="green-text">₹0 delivery</span></div>
+              <div className="checkout-pool-benefits"><span><Clock3 size={14} /> {formatCountdown(flexDrop?.poolRemainingMs)} left</span><span>Save ₹35</span><span>₹{Math.ceil(finalPayable / Math.max(1, Number(flexDrop?.participantsCount || 1)))} / person UPI split</span></div>
+            </div>
+          ) : (
+            <div className="checkout-guard-fallback"><ShieldCheck size={19} /><div><strong>Security guard handover</strong><small>No pool is open. Your sealed order will wait at <b>Main Gate #2 • Rack B-2</b>.</small><small>A four-digit collection OTP is generated after confirmation and appears in My Orders.</small></div><span>₹35 route</span></div>
+          )}
           <div className="pool-switch-strip">
-            <span>Switch to Pool Hub:</span>
+            <span>{hasOpenPool ? 'Add more before the pool closes:' : 'Need to review custody details:'}</span>
             <div>
-              <Link to="/pool-hub?role=picker" className="small-button"><DoorOpen size={13} /> At the Door (Picker)</Link>
-              <Link to="/pool-hub?role=workspace" className="small-button outline"><Briefcase size={13} /> Workspace Delivery</Link>
+              <Link to="/pool-hub?role=picker" className="small-button"><DoorOpen size={13} /> Pool Hub</Link>
+              <Link to="/orders" className="small-button outline"><Briefcase size={13} /> My Orders</Link>
             </div>
           </div>
         </section>

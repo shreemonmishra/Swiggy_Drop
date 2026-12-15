@@ -3,9 +3,11 @@ import { useState } from 'react'
 import { useOpsTelemetry } from '../context/OpsTelemetryContext'
 
 const CHAIN = [
-  { key: 'group', label: 'Food MCP', detail: 'Group plan' },
-  { key: 'flexdrop', label: 'Food MCP', detail: 'FlexDrop batch' },
-  { key: 'relay', label: 'Food MCP', detail: 'Relay gate' }
+  { key: 'food-mcp', label: 'Food MCP', detail: 'All-in group plan' },
+  { key: 'instamart-mcp', label: 'Instamart MCP', detail: 'Exam failover' },
+  { key: 'dineout-mcp', label: 'Dineout MCP', detail: 'Student slots' },
+  { key: 'open-pool', label: 'Open Pool', detail: '₹0 batching' },
+  { key: 'guard-custody', label: 'Guard Custody', detail: 'Rack B-2 + OTP' }
 ]
 
 function traceTime(timestamp) {
@@ -57,7 +59,7 @@ export default function OpsTelemetryPanel({ compact = false }) {
 
   if (!opsViewEnabled) return <button className="judge-view-pill" onClick={toggleOpsView} aria-label="Open Judge View"><Activity size={15} /><span>Judge View</span><kbd>Ctrl J</kbd></button>
 
-  if (minimized) return <div className="ops-minimized-bar"><button onClick={() => setMinimized(false)}><Activity size={14} /><strong>+₹94 Margin</strong><span>•</span><span>3 MCP Calls</span></button><button className="ops-minimized-close" onClick={toggleOpsView} aria-label="Close Judge View"><X size={14} /></button></div>
+  if (minimized) return <div className="ops-minimized-bar"><button onClick={() => setMinimized(false)}><Activity size={14} /><strong>+₹94 Margin</strong><span>•</span><span>5-step campus chain</span></button><button className="ops-minimized-close" onClick={toggleOpsView} aria-label="Close Judge View"><X size={14} /></button></div>
 
   return <aside className="judge-ops-drawer" aria-label="Judge and Ops View">
     <header className="judge-ops-header">
@@ -73,7 +75,7 @@ export default function OpsTelemetryPanel({ compact = false }) {
           <article className="ops-kpi"><span><Activity size={13} /> AOV Multiplier</span><strong>4.2x</strong><small>₹180 solo <b>→ ₹760 group cart</b></small></article>
         </div>
         <section className="ops-chain-section"><div className="ops-section-label"><strong>MCP chain</strong><small>server-side calls only</small></div><div className="ops-chain-pills">{CHAIN.map((step) => <span className={`ops-chain-pill ${hasTraces ? 'live' : 'ready'}`} key={step.key}><i /> <b>{step.label}</b><em>{step.detail}</em></span>)}</div></section>
-        <button className="ops-simulate-button" onClick={runSimulation} disabled={simulationLoading}><span className="ops-simulate-icon">{simulationLoading ? <LoaderCircle className="spin" size={16} /> : <Play size={15} fill="currentColor" />}</span><span><strong>{simulationLoading ? 'Simulating campus rush…' : 'Simulate Live Campus Rush'}</strong><small>Group plan → FlexDrop → Relay, sequentially</small></span></button>
+        <button className="ops-simulate-button" onClick={runSimulation} disabled={simulationLoading}><span className="ops-simulate-icon">{simulationLoading ? <LoaderCircle className="spin" size={16} /> : <Play size={15} fill="currentColor" />}</span><span><strong>{simulationLoading ? 'Simulating campus rush…' : 'Simulate Live Campus Rush'}</strong><small>Food → Instamart → Dineout → Pool → Guard, sequentially</small></span></button>
         {simulationError && <p className="ops-simulation-error">{simulationError}</p>}
         {!hasTraces && <p className="ops-empty-note">No MCP calls recorded yet. Run the simulation to populate the trace drawer.</p>}
       </> : <section className="ops-raw-logs"><div className="ops-log-toolbar"><div><strong>Raw MCP Logs</strong><small>{mcpTraces.length} calls retained in this session</small></div><div><button onClick={copyTraceJson} disabled={!mcpTraces.length}>{copied ? <><Check size={13} /> Copied</> : <><Copy size={13} /> Copy Trace JSON</>}</button><button onClick={clearTraces} disabled={!mcpTraces.length}><Trash2 size={13} /> Clear</button></div></div>{mcpTraces.length ? <div className="ops-log-list">{mcpTraces.slice().reverse().map((trace, index) => <article className="ops-log-row" key={`${trace.traceId || 'trace'}-${index}`}><div className="ops-log-main"><strong>{trace.domain || trace.server || 'MCP'} <span>·</span> {trace.tool || 'unknown_tool'}</strong><small>{traceTime(trace.timestamp)} · {trace.traceId || 'no trace id'}</small></div><div className="ops-log-meta"><b>{Number(trace.latencyMs || trace.durationMs || 0)}ms</b><span className={trace.degraded ? 'degraded' : 'live'}>{trace.degraded ? 'degraded' : 'live'}</span></div></article>)}</div> : <div className="ops-log-empty"><Radio size={20} /><p>No raw MCP traces yet.</p><button onClick={runSimulation} disabled={simulationLoading}><Play size={13} /> Run simulation</button></div>}</section>}

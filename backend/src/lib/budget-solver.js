@@ -1,4 +1,4 @@
-import { normalizeScheduledSlot, scheduledSlotLabel } from './batch-engine.js'
+import { normalizeScheduledSlot, scheduledSlotLabel } from './pool-relay-engine.js'
 
 function asNumber(value) {
   const number = Number(value)
