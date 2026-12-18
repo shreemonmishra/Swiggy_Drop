@@ -72,10 +72,11 @@ router.get('/', optionalAuth, (req, res) => { const list = req.user?.id ? orders
 router.get('/:id', requireAuth, (req, res) => { const order = orders.find((o) => o.id === req.params.id && (o.userId === req.user.id || ['admin', 'restaurant'].includes(req.user.role))); order ? res.json({ order }) : res.status(404).json({ message: 'Order not found' }) })
 router.put('/:id/status', requireAuth, requireRole('admin', 'restaurant'), (req, res) => { const order = orders.find((o) => o.id === req.params.id); if (!order) return res.status(404).json({ message: 'Order not found' }); const allowed = ['Order placed', 'Restaurant accepted', 'Food preparation', 'Picked up', 'On the way', 'Delivered', 'Cancelled']; if (!allowed.includes(req.body.status)) return res.status(400).json({ message: 'Invalid order status' }); order.status = req.body.status; if (req.body.status === 'Delivered') order.eta = 0; ioRef?.to(`order:${order.id}`).emit('order:update', order); res.json({ order }) })
 router.post('/:id/rider-handover', requireAuth, (req, res) => {
-  const otp = String(req.body?.otp || '').trim()
-  if (otp !== '4829') return res.status(400).json({ ok: false, message: 'Invalid rider handover OTP. Use 4829.' })
   const order = orders.find((o) => o.id === req.params.id)
   const engineOrder = engineOrderFor(req.params.id, order)
+  const otp = String(req.body?.otp || '').trim()
+  const expectedOtp = engineOrder?.deliveryOtp || '4829'
+  if (otp !== expectedOtp) return res.status(400).json({ ok: false, message: 'Invalid rider handover OTP.' })
   if (engineOrder && !['GATE_HANDOFF_VERIFIED', 'DELIVERED_PIN_VERIFIED'].includes(engineOrder.status)) {
     try {
       const runner = pickerFor(req)
