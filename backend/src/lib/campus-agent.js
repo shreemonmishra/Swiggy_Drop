@@ -10,6 +10,21 @@ function firstMatch(text, pattern) {
   return match ? Number(match[1]) : null
 }
 
+export function normalizeHinglish(value) {
+  return String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/non\s*[- ]?veg/g, 'non-veg')
+    .replace(/₹/g, 'rs ')
+    .replace(/\bek\b/g, '1')
+    .replace(/\bdo\b/g, '2')
+    .replace(/\bteen\b/g, '3')
+    .replace(/\bchar\b/g, '4')
+    .replace(/\bpaanch\b/g, '5')
+    .replace(/\bchhe\b/g, '6')
+    .replace(/\s+/g, ' ')
+}
+
 function extractHeadcount(text, vegCount, nonVegCount) {
   const explicit = firstMatch(text, /\b(\d+)\s*(?:friends?|people|roommates?|students?|dost|log|bande)\b/i)
   if (explicit) return explicit
@@ -18,24 +33,26 @@ function extractHeadcount(text, vegCount, nonVegCount) {
 }
 
 function extractBudget(text) {
-  const direct = firstMatch(text, /(?:under|below|max(?:imum)?|budget|rs\.?|₹)\s*₹?\s*(\d{2,4})/i)
-  if (direct) return direct
-  return firstMatch(text, /\b(\d{2,4})\s*(?:ke\s+andar|tak|mein)\b/i)
+  const before = firstMatch(text, /(?:under|below|max(?:imum)?|budget|rs)\s*₹?\s*(\d{2,4})/i)
+  if (before) return before
+  return firstMatch(text, /\b(\d{2,4})\s*(?:ke\s+andar|tak|mein|under|max)\b/i)
 }
 
-export function parseCampusAgentInput(message) {
-  const text = String(message || '').trim()
-  const nonVegCount = firstMatch(text, /\b(\d+)\s*non[\s-]?veg(?:etar(?:ian)?)?\b/i)
+export function parseCampusIntent(message) {
+  const text = normalizeHinglish(message)
+  const nonVegCount = firstMatch(text, /\b(\d+)\s*non-veg(?:etar(?:ian)?)?\b/i)
   const vegCount = firstMatch(text, /\b(\d+)\s*veg(?:etar(?:ian)?)?\b/i)
   const headcount = extractHeadcount(text, vegCount, nonVegCount)
   const maxBudget = extractBudget(text)
   const largeHeadcount = firstMatch(text, /\b(\d{2,})\s*(?:people|dost|log|bande|students?)\b/i)
+  const blockMatch = text.match(/\bblock\s*([a-d])\b/i)
+  const hostelBlock = blockMatch ? `Hostel Block ${blockMatch[1].toUpperCase()}` : 'Hostel Block B'
   const isLarge = /\b(?:large|party|bulk|catering|fest)\b/i.test(text) || Number(largeHeadcount || headcount || 0) >= 10
   const isDineout = /\b(?:dineout|table|book|dinner|slot)\b/i.test(text)
-  const isPool = /\b(?:pool|khula|open|band|guard|rack|otp|status)\b/i.test(text)
-  const isInstamart = /\b(?:instamart|grocery|maggi|coffee|raat|night|exam|study)\b/i.test(text)
-  const isStore99 = /(?:₹?\s*99\b|ninety\s*nine|sasta|cheap|99\s*store)/i.test(text)
-  const isGroup = /\b(?:group|friends?|roommates?|dost|people|students?|log|bande|veg|non[\s-]?veg|budget|under|below|combo|meal)\b/i.test(text) || headcount !== null
+  const isPool = /\b(?:pool|relay|khula|open|band(?:\s+hai)?|guard|rack|otp|status)\b/i.test(text)
+  const isInstamart = /\b(?:instamart|grocery|sabzi|maggi|coffee|raat|night|exam|study|chai)\b/i.test(text)
+  const isStore99 = /(?:\b99\b|ninety\s+nine|sasta|cheap|99\s*store)/i.test(text) && Number(headcount || 0) < 2
+  const isGroup = /\b(?:group|friends?|roommates?|dost|people|students?|log|bande|veg|non-veg|budget|under|below|combo|meal|khana|bhook|chahiye)\b/i.test(text) || headcount !== null
 
   let intent = 'HELP'
   if (isDineout) intent = 'DINEOUT'
@@ -56,12 +73,16 @@ export function parseCampusAgentInput(message) {
   return {
     text,
     intent,
+    hostelBlock,
+    partySize: headcount || 4,
     headcount: resolvedHeadcount,
     vegCount: resolvedVeg,
     nonVegCount: resolvedNonVeg,
     maxBudget: Math.min(1000, Math.max(99, Number(maxBudget || (intent === 'GROUP_ORDER' ? 800 : 299))))
   }
 }
+
+export const parseCampusAgentInput = parseCampusIntent
 
 function groupCards(plans) {
   return plans.map((plan) => ({
@@ -195,7 +216,7 @@ export async function runCampusAgent({ message, hostelBlock, history = [] } = {}
     })
   }
 
-  const parsed = parseCampusAgentInput(validation.message)
+  const parsed = parseCampusIntent(validation.message)
   let result = { cards: [], traces: [], degraded: false, unitEconomics: undefined }
   let reply = 'Tell me a campus food, grocery, Dineout, pool, or guard-custody need and I will ground it in the available campus data.'
   let suggestedActions = []
@@ -230,8 +251,8 @@ export async function runCampusAgent({ message, hostelBlock, history = [] } = {}
     reply = result.cards.length ? 'These Dineout venues have current student deals and bookable slots.' : 'I could not find a Dineout venue right now.'
     suggestedActions = result.cards.length ? ['OPEN_DINEOUT'] : []
   } else if (parsed.intent === 'POOL_OR_GUARD') {
-    result = await runPoolOrGuard(hostelBlock)
-    suggestedActions = result.cards[0]?.type === 'POOL_STATUS' ? ['OPEN_POOL_GUARD'] : ['OPEN_POOL_GUARD']
+    result = await runPoolOrGuard(hostelBlock || parsed.hostelBlock)
+    suggestedActions = ['OPEN_POOL_GUARD']
   }
 
   return sanitizeAgentOutput({
@@ -244,7 +265,7 @@ export async function runCampusAgent({ message, hostelBlock, history = [] } = {}
     traces: [validation.trace, ...(result.traces || []), createAgentTrace('PASS', `INTENT_${parsed.intent}`)],
     unitEconomics: result.unitEconomics,
     degraded: Boolean(result.degraded),
-    parsed: { headcount: parsed.headcount, vegCount: parsed.vegCount, nonVegCount: parsed.nonVegCount, maxBudget: parsed.maxBudget },
+    parsed: { headcount: parsed.headcount, partySize: parsed.partySize, vegCount: parsed.vegCount, nonVegCount: parsed.nonVegCount, maxBudget: parsed.maxBudget, hostelBlock: parsed.hostelBlock },
     historyCount: Array.isArray(history) ? Math.min(history.length, 20) : 0
   })
 }

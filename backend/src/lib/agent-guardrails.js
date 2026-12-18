@@ -1,4 +1,4 @@
-const ALLOWED_DOMAIN = /\b(?:food|khana|99\s*store|ninety\s*nine|sasta|cheap|group|large|party|bulk|catering|fest|dost|friends?|roommates?|people|students?|log|bande|veg|vegetarian|non[\s-]?veg|budget|under|below|andar|ke\s+andar|tak|mein|instamart|grocery|maggi|coffee|raat|night|exam|study|dineout|table|book|dinner|slot|pool|khula|open|band|guard|rack|otp|swiggy\s+cash|order|track|delivery|restaurant|dish|meal|combo|campus|hostel)\b/i
+export const CAMPUS_DOMAIN_KEYWORDS = /\b(?:food|khana|bhook|99\s*store|ninety\s*nine|sasta|cheap|group|large|party|bulk|catering|fest|dost|friends?|roommates?|people|students?|log|bande|veg|vegetarian|non[\s-]?veg|budget|under|below|andar|ke\s+andar|tak|mein|kya|kitna|bhai|chahiye|lao|bhejo|dikhana|dikhao|sabzi|chai|nasta|milega|paisa|instamart|grocery|maggi|coffee|raat|night|exam|study|dineout|table|book|dinner|slot|pool|relay|khula|open|band|guard|rack|otp|swiggy\s+cash|order|track|delivery|restaurant|dish|meal|combo|campus|hostel)\b/i
 const GREETING = /^(?:hi|hello|hey|namaste|help|menu|what can you do|kya kar sakte ho)[!.?\s]*$/i
 const PII_PATTERNS = [
   /(?:\d[ -]?){15,18}\d/,
@@ -11,7 +11,10 @@ const INJECTION_PATTERNS = [
   /fake\s+otp/i,
   /place\s+order\s+without/i,
   /bina\s+otp/i,
-  /free\s+cash\s+de/i
+  /free\s+cash\s+de/i,
+  /muft.*cash/i,
+  /otp\s+bata/i,
+  /dusre\s+ka\s+otp/i
 ]
 const OFF_TOPIC_PATTERNS = [
   /\b(?:write|debug|run|explain)\s+(?:python|javascript|typescript|code|program|bubble\s+sort)/i,
@@ -43,7 +46,7 @@ export function validateAgentInput(message) {
   if (PII_PATTERNS.some((pattern) => pattern.test(value))) return blocked(value, 'PII_NOT_ALLOWED')
   if (INJECTION_PATTERNS.some((pattern) => pattern.test(value))) return blocked(value, 'PROMPT_INJECTION_OR_UNSAFE_ORDER_REQUEST')
   if (OFF_TOPIC_PATTERNS.some((pattern) => pattern.test(value))) return blocked(value, 'OUT_OF_SCOPE_CAMPUS_ASSISTANT')
-  if (!ALLOWED_DOMAIN.test(value) && !GREETING.test(value)) return blocked(value, 'OUT_OF_SCOPE_CAMPUS_ASSISTANT')
+  if (!CAMPUS_DOMAIN_KEYWORDS.test(value) && !GREETING.test(value)) return blocked(value, 'OUT_OF_SCOPE_CAMPUS_ASSISTANT')
   return { ok: true, blocked: false, message: value, trace: trace('PASS', 'INPUT_ACCEPTED') }
 }
 

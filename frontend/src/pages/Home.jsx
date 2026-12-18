@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
-import { ArrowRight, ChevronRight, Flame, MapPin, Percent, Search, ShoppingBag, Sparkles, Store, Tag, UserRound, Users, Utensils } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { ArrowRight, ChevronRight, Flame, MapPin, Mic, Percent, Search, ShoppingBag, Sparkles, Store, Tag, UserRound, Users, Utensils } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { categories, offers } from '../data/catalogue'
 import { useStore } from '../context/StoreContext'
+import useVoiceInput, { looksLikeCampusCommand } from '../hooks/useVoiceInput'
 import CategoryStrip from '../components/CategoryStrip'
 import RestaurantCard from '../components/RestaurantCard'
 import GroupOrderModal from '../components/GroupOrderModal'
@@ -25,13 +26,29 @@ const SUB_FILTERS = [
 ]
 
 export default function Home() {
-  const { restaurants, location, user, cart, openOrdersDrawer } = useStore()
+  const { restaurants, location, user, cart, openOrdersDrawer, notify } = useStore()
   const [activeVertical, setActiveVertical] = useState('food')
   const [activeSubFilter, setActiveSubFilter] = useState('all')
   const [vegOnly, setVegOnly] = useState(false)
   const [heroQuery, setHeroQuery] = useState('')
   const [activeCampusFeature, setActiveCampusFeature] = useState(null)
+  const [campusVoiceQuery, setCampusVoiceQuery] = useState('')
   const navigate = useNavigate()
+  const { speechSupported, isListening, toggleListening, error } = useVoiceInput({
+    onTranscript: (transcript) => {
+      setHeroQuery(transcript)
+      setCampusVoiceQuery(looksLikeCampusCommand(transcript) ? transcript : '')
+    }
+  })
+
+  useEffect(() => {
+    if (error === 'not-allowed') notify('Microphone access denied — allow mic in browser settings or type instead', 'error')
+  }, [error])
+
+  const askCampusAi = () => {
+    if (!campusVoiceQuery) return
+    window.dispatchEvent(new CustomEvent('crumbly:open-agent', { detail: { message: campusVoiceQuery } }))
+  }
 
   const activeVerticalMeta = VERTICAL_TABS.find((tab) => tab.id === activeVertical) || VERTICAL_TABS[0]
   const cartCount = user ? cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0) : 0
@@ -135,16 +152,24 @@ export default function Home() {
         </div>
 
         <div className="hero-search-row">
-          <form className="hero-search-box" onSubmit={submitHeroSearch}>
-            <Search size={18} />
-            <input
-              value={heroQuery}
-              onChange={(event) => setHeroQuery(event.target.value)}
-              placeholder={activeVerticalMeta.placeholder}
-              aria-label="Search food, sweets, or restaurants"
-            />
-            <button type="submit" className="hero-search-submit">Search</button>
-          </form>
+          <div className="hero-search-with-voice">
+            <form className="hero-search-box" onSubmit={submitHeroSearch}>
+              <Search size={18} />
+              <input
+                value={heroQuery}
+                onChange={(event) => {
+                  setHeroQuery(event.target.value)
+                  setCampusVoiceQuery(looksLikeCampusCommand(event.target.value) ? event.target.value : '')
+                }}
+                placeholder={activeVerticalMeta.placeholder}
+                aria-label="Search food, sweets, or restaurants"
+              />
+              {speechSupported && <button type="button" className={`hero-search-mic ${isListening ? 'recording' : ''}`} onClick={toggleListening} aria-label="Search by voice" title="Speak to search food or ask Swiggy Drop AI">{isListening ? <span aria-hidden="true">●</span> : <Mic size={16} />}</button>}
+              <button type="submit" className="hero-search-submit">Search</button>
+            </form>
+            {isListening && <small className="hero-voice-helper">Listening… try 'Biryani' or 'under 99'</small>}
+            {campusVoiceQuery && <button type="button" className="campus-voice-shortcut" onClick={askCampusAi}>Ask Swiggy Drop AI <ArrowRight size={13} /></button>}
+          </div>
           <button
             type="button"
             className={`veg-toggle-pill ${vegOnly ? 'active' : ''}`}
