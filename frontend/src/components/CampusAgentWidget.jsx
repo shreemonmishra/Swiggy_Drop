@@ -54,12 +54,14 @@ export default function CampusAgentWidget() {
   const stickyVisible = Boolean(user && totalCartItems && location.pathname !== '/cart' && location.pathname !== '/checkout')
 
   useEffect(() => {
+    const speechSupported = typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)
+    if (!speechSupported) return undefined
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition
-    if (!Recognition) return undefined
     const recognition = new Recognition()
     recognition.lang = 'en-IN'
     recognition.interimResults = true
     recognition.continuous = false
+    recognition.maxAlternatives = 1
     recognition.onstart = () => setListening(true)
     recognition.onend = () => setListening(false)
     recognition.onerror = () => setListening(false)
