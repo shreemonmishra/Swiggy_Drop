@@ -48,7 +48,16 @@ export default function TrackOrder() {
     istStartMsRef.current = getIstNowMs()
     setIstCountdownMins(isDeliveredStatus(initial.status) ? 0 : INITIAL_ETA_MINS)
 
-    const socket = io('/', { path: '/socket.io' })
+    let token = null
+    try {
+      token = window.localStorage.getItem('crumbly_token')
+    } catch {
+      token = null
+    }
+    const socket = io('/', {
+      path: '/socket.io',
+      auth: token ? { token } : undefined
+    })
     socket.emit('order:watch', initial.id)
     socket.on('order:update', (next) => {
       setLiveOrder(next)

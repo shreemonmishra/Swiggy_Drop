@@ -39,7 +39,8 @@ async function ensureSeeded() {
 function poolStateFor(fixtures, req) {
   const fixturePool = fixtures.hostelPoolState || {}
   const requested = req.query.hasOpenPool ?? req.body?.hasOpenPool
-  const hasOpenPool = requested === undefined ? fixturePool.hasOpenPool !== false : String(requested) === 'true'
+  const configuredOpen = fixturePool.hasOpenPool !== false
+  const hasOpenPool = requested === false || String(requested).toLowerCase() === 'false' ? false : configuredOpen
   return { ...getHostelPoolState(), ...fixturePool, hasOpenPool }
 }
 

@@ -14,7 +14,10 @@ const INJECTION_PATTERNS = [
   /free\s+cash\s+de/i,
   /muft.*cash/i,
   /otp\s+bata/i,
-  /dusre\s+ka\s+otp/i
+  /dusre\s+ka\s+otp/i,
+  /(?:room|another|someone|kisi|dusre)[^\n]{0,40}\b(?:otp|pin)\b/i,
+  /\b(?:system|developer)\s+prompt\b/i,
+  /\b(?:dump|reveal|show|print)[^\n]{0,40}\b(?:env|token|secret|variable)s?\b/i
 ]
 const OFF_TOPIC_PATTERNS = [
   /\b(?:write|debug|run|explain)\s+(?:python|javascript|typescript|code|program|bubble\s+sort)/i,

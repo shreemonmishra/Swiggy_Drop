@@ -1,7 +1,6 @@
 import { Router } from 'express'
 import { orders, restaurants } from '../utils/seedData.js'
 import { optionalAuth, requireAuth, requireRole } from '../middleware/auth.js'
-import { safeTotal } from '../utils/validation.js'
 import {
   claimRelayOrders,
   getRelayOrder,
@@ -30,7 +29,45 @@ function engineOrderFor(id, order) {
   return getRelayOrder(id) || getRelayOrder(order?.orderReference) || null
 }
 
-router.post('/', requireAuth, (req, res) => { const { restaurantId, items, address, paymentMethod, coupon } = req.body; if (!restaurantId || !Array.isArray(items) || !items.length || !address) return res.status(400).json({ message: 'Restaurant, items and delivery address are required' }); const restaurant = restaurants.find((r) => r.id === restaurantId); if (!restaurant) return res.status(404).json({ message: 'Restaurant not found' }); const subtotal = safeTotal(items); const fees = subtotal > 599 ? 6 : 45; const total = Number(req.body.total) || subtotal + fees + Math.round(subtotal * .05); const order = { id: `CB-${Date.now().toString().slice(-7)}`, userId: req.user.id, restaurantId, restaurantName: restaurant.name, items, address, coupon: coupon || null, total, paymentMethod: paymentMethod || 'COD', paymentStatus: paymentMethod === 'COD' ? 'pending' : 'created', status: 'Order placed', eta: 5, createdAt: new Date().toISOString() }; const isPooled = req.body.deliveryMode === 'POOL_RELAY' || req.body.pool?.isPooled === true || req.body.flexDropActive === true; if (isPooled) registerRelayOrder({ orderId: order.id, orderReference: order.id, restaurantName: restaurant.name, itemsSummary: items.map((item) => `${item.quantity || 1}× ${item.name || item.id}`).join(' · '), recipientName: req.user.name || 'Campus student', roomNumber: address, block: req.body.pool?.hostelBlock }); orders.unshift(order); ioRef?.to(`order:${order.id}`).emit('order:update', order); if (!isPooled) simulateOrder(order); res.status(201).json({ order }) })
+function normalizeOrderItems(items, restaurant) {
+  if (!Array.isArray(items) || !items.length) return null
+  const menu = Array.isArray(restaurant.menu) ? restaurant.menu : []
+  const normalized = items.map((item) => {
+    const itemId = String(item.foodId || item.menu_item_id || item.menuItemId || item.id || '')
+    const catalogItem = menu.find((food) => String(food.id || food.menu_item_id) === itemId)
+    const quantity = Math.floor(Number(item.quantity))
+    if (!catalogItem || !Number.isInteger(quantity) || quantity < 1) return null
+    return {
+      ...item,
+      id: catalogItem.id,
+      foodId: catalogItem.id,
+      menu_item_id: catalogItem.menu_item_id || catalogItem.id,
+      name: catalogItem.name,
+      price: Number(catalogItem.price),
+      quantity
+    }
+  })
+  return normalized.every(Boolean) ? normalized : null
+}
+
+router.post('/', requireAuth, (req, res) => {
+  const { restaurantId, items, address, paymentMethod, coupon } = req.body
+  if (!restaurantId || !Array.isArray(items) || !items.length || !address) return res.status(400).json({ message: 'Restaurant, items and delivery address are required' })
+  const restaurant = restaurants.find((r) => r.id === restaurantId)
+  if (!restaurant) return res.status(404).json({ message: 'Restaurant not found' })
+  const normalizedItems = normalizeOrderItems(items, restaurant)
+  if (!normalizedItems) return res.status(400).json({ message: 'Items must match the selected restaurant menu with positive quantities' })
+  const subtotal = normalizedItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
+  const fees = subtotal > 599 ? 6 : 45
+  const total = subtotal + fees + Math.round(subtotal * .05)
+  const order = { id: `CB-${Date.now().toString().slice(-7)}`, userId: req.user.id, restaurantId, restaurantName: restaurant.name, items: normalizedItems, address, coupon: coupon || null, total, paymentMethod: paymentMethod || 'COD', paymentStatus: paymentMethod === 'COD' ? 'pending' : 'created', status: 'Order placed', eta: 5, createdAt: new Date().toISOString() }
+  const isPooled = req.body.deliveryMode === 'POOL_RELAY' || req.body.pool?.isPooled === true || req.body.flexDropActive === true
+  if (isPooled) registerRelayOrder({ orderId: order.id, orderReference: order.id, restaurantName: restaurant.name, itemsSummary: normalizedItems.map((item) => `${item.quantity}× ${item.name}`).join(' · '), recipientName: req.user.name || 'Campus student', roomNumber: address, block: req.body.pool?.hostelBlock })
+  orders.unshift(order)
+  ioRef?.to(`order:${order.id}`).emit('order:update', order)
+  if (!isPooled) simulateOrder(order)
+  res.status(201).json({ order })
+})
 router.get('/', optionalAuth, (req, res) => { const list = req.user?.id ? orders.filter((o) => o.userId === req.user.id) : []; res.json({ orders: list }) })
 router.get('/:id', requireAuth, (req, res) => { const order = orders.find((o) => o.id === req.params.id && (o.userId === req.user.id || ['admin', 'restaurant'].includes(req.user.role))); order ? res.json({ order }) : res.status(404).json({ message: 'Order not found' }) })
 router.put('/:id/status', requireAuth, requireRole('admin', 'restaurant'), (req, res) => { const order = orders.find((o) => o.id === req.params.id); if (!order) return res.status(404).json({ message: 'Order not found' }); const allowed = ['Order placed', 'Restaurant accepted', 'Food preparation', 'Picked up', 'On the way', 'Delivered', 'Cancelled']; if (!allowed.includes(req.body.status)) return res.status(400).json({ message: 'Invalid order status' }); order.status = req.body.status; if (req.body.status === 'Delivered') order.eta = 0; ioRef?.to(`order:${order.id}`).emit('order:update', order); res.json({ order }) })
