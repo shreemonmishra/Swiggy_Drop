@@ -22,6 +22,7 @@ import AdminDashboard from './pages/AdminDashboard'
 import PartnerDashboard from './pages/PartnerDashboard'
 import StickyCartBar from './components/StickyCartBar'
 import OpsTelemetryPanel from './components/OpsTelemetryPanel'
+import CampusAgentWidget from './components/CampusAgentWidget'
 
 export default function App() {
   return <div className="app-shell">
@@ -51,6 +52,7 @@ export default function App() {
     </Routes></main>
     <StickyCartBar />
     <OpsTelemetryPanel />
+    <CampusAgentWidget />
     <Toast />
   </div>
 }
