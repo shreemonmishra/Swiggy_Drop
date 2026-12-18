@@ -7,10 +7,11 @@ import LargeOrdersSheet from '../components/LargeOrdersSheet'
 import { useStore } from '../context/StoreContext'
 
 const DISCOVERY_FILTERS = ['All', '₹99 Store', 'Large Orders', 'New', 'Offers']
-const FILTER_TO_DISCOVERY = { All: 'all', '₹99 Store': '99', New: 'new', Offers: 'offers' }
+const FILTER_TO_DISCOVERY = { All: 'all', '₹99 Store': '99', 'Large Orders': 'large', New: 'new', Offers: 'offers' }
 
 function filterFromQuery(value) {
   if (value === '99') return '₹99 Store'
+  if (value === 'large') return 'Large Orders'
   if (value === 'new') return 'New'
   if (value === 'offers') return 'Offers'
   return 'All'

@@ -41,5 +41,6 @@ export const api = {
   bookDineout: (body) => request('/dineout/reservations', { method: 'POST', body: JSON.stringify(body) }),
   getInstamart: (params = '') => request(`/instamart${params}`),
   examSurvival: (body) => request('/exam-survival', { method: 'POST', body: JSON.stringify(body) }),
-  generateAiCombo: (body) => request('/ai-combo/generate', { method: 'POST', body: JSON.stringify(body) })
+  generateAiCombo: (body) => request('/ai-combo/generate', { method: 'POST', body: JSON.stringify(body) }),
+  campusAgent: (body) => request('/agent', { method: 'POST', body: JSON.stringify(body) })
 }
