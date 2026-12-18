@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, CheckCircle2, Clock3, Coins, DoorOpen, LockKeyhole, QrCode, Users, Briefcase } from 'lucide-react'
 import { useStore } from '../context/StoreContext'
+import { api } from '../services/api'
 
 export default function PoolHub() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -39,13 +40,9 @@ export default function PoolHub() {
       return
     }
     try {
-      await fetch(`/api/orders/${encodeURIComponent(activeOrder.id)}/rider-handover`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ otp: entered })
-      })
+      await api.riderHandover(activeOrder.id, { otp: entered })
     } catch {
-      // local fallback
+      // local fallback for the offline demo shell
     }
     notify('Pool marked Delivered! Opening Mate Verification...')
     navigate(`/orders/${activeOrder.id}/pool-handoff`, {

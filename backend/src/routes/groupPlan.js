@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { callFoodMCP, resolveHostelAddress } from '../lib/mcp-client.js'
+import { callFoodMCP, mapWithConcurrency, resolveHostelAddress } from '../lib/mcp-client.js'
 import { buildGroupCombos } from '../lib/budget-solver.js'
 import { normalizeScheduledSlot } from '../lib/pool-relay-engine.js'
 
@@ -42,7 +42,7 @@ router.post('/', async (req, res, next) => {
     })
     const openRestaurants = restaurantList(search.data).filter((restaurant) => String(restaurant.availabilityStatus || restaurant.status || 'OPEN').toUpperCase() === 'OPEN')
     const scheduledSlot = normalizeScheduledSlot(req.body.scheduledSlot)
-    const menuResults = await Promise.all(openRestaurants.map(async (restaurant) => {
+    const menuResults = await mapWithConcurrency(openRestaurants.slice(0, 5), async (restaurant) => {
       const restaurantId = restaurant.restaurantId || restaurant.id
       const menu = await callFoodMCP('get_restaurant_menu', { restaurantId, addressId: address.addressId })
       return {
@@ -52,7 +52,7 @@ router.post('/', async (req, res, next) => {
         menuDegraded: menu.degraded,
         menuTrace: menu.trace
       }
-    }))
+    }, 4)
     const plans = buildGroupCombos(menuResults, {
       headcount,
       vegCount,

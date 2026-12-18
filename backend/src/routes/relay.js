@@ -1,11 +1,13 @@
 import { Router } from 'express'
-import { callSwiggyMCP, getSimulationFixtures, resolveHostelAddress } from '../lib/mcp-client.js'
+import { requireAuth } from '../middleware/auth.js'
+import { callSwiggyMCP, getSimulationFixtures, mapWithConcurrency, resolveHostelAddress } from '../lib/mcp-client.js'
 import {
   claimRelayOrders,
   configureHostelPoolState,
   getHostelPoolState,
   getLinkedFlexDropPool,
   getRelaySnapshot,
+  publicRelayOrder,
   seedRelayOrders,
   verifyDoorstepPin,
   verifyGateHandoff,
@@ -15,12 +17,14 @@ import {
 
 const router = Router()
 
-function runnerFrom(body = {}) {
-  return body.runner || {
-    runnerId: body.runnerId,
-    collegeEmail: body.collegeEmail,
-    collegeEmailVerified: body.collegeEmailVerified,
-    completedOrdersCount: body.completedOrdersCount
+function runnerFrom(req) {
+  const email = String(req.user?.email || '').toLowerCase()
+  return {
+    runnerId: String(req.user?.id || ''),
+    collegeEmail: email,
+    // The account identity is trusted; eligibility fields are never accepted from the request body.
+    collegeEmailVerified: email.endsWith('@college.edu'),
+    completedOrdersCount: 3
   }
 }
 
@@ -36,8 +40,15 @@ function poolStateFor(fixtures, req) {
   const fixturePool = fixtures.hostelPoolState || {}
   const requested = req.query.hasOpenPool ?? req.body?.hasOpenPool
   const hasOpenPool = requested === undefined ? fixturePool.hasOpenPool !== false : String(requested) === 'true'
-  configureHostelPoolState({ ...fixturePool, hasOpenPool })
-  return getHostelPoolState()
+  return { ...getHostelPoolState(), ...fixturePool, hasOpenPool }
+}
+
+function publicActionResult(result = {}) {
+  return {
+    ...result,
+    order: result.order ? publicRelayOrder(result.order) : result.order,
+    orders: Array.isArray(result.orders) ? result.orders.map(publicRelayOrder) : result.orders
+  }
 }
 
 async function snapshotFor(req, fixtures, address) {
@@ -46,18 +57,19 @@ async function snapshotFor(req, fixtures, address) {
     addressId: address.addressId,
     gateLabel: poolState.gateName || address.label,
     hostelBlock: poolState.hostelBlock,
-    capacity: poolState.targetCapacity
+    capacity: poolState.targetCapacity,
+    hasOpenPool: poolState.hasOpenPool
   })
   const mergedPool = { ...pool, ...poolState, poolId: pool.poolId, slotStart: pool.slotStart, slotEnd: pool.slotEnd, closesAt: pool.closesAt, poolRemainingMs: pool.poolRemainingMs, participants: pool.participants, participantsCount: pool.participantsCount, canJoinOrAdd: pool.canJoinOrAdd, status: pool.status }
-  return getRelaySnapshot({ runnerId: req.query.runnerId || req.body?.runnerId, poolState: mergedPool })
+  return getRelaySnapshot({ runnerId: String(req.user?.id || ''), poolState: mergedPool })
 }
 
-router.get('/', async (req, res, next) => {
+router.get('/', requireAuth, async (req, res, next) => {
   try {
     const fixtures = await ensureSeeded()
     const address = await resolveHostelAddress('food')
     const snapshotBefore = await snapshotFor(req, fixtures, address)
-    const statusResults = await Promise.all(snapshotBefore.orders.map((order) => callSwiggyMCP('food', 'get_food_delivery_status', { orderReference: order.orderReference, addressId: address.addressId })))
+    const statusResults = await mapWithConcurrency(snapshotBefore.orders, (order) => callSwiggyMCP('food', 'get_food_delivery_status', { orderReference: order.orderReference, addressId: address.addressId }), 4)
     const snapshot = await snapshotFor(req, fixtures, address)
     res.json({
       ok: true,
@@ -73,12 +85,12 @@ router.get('/', async (req, res, next) => {
   }
 })
 
-router.post('/', async (req, res, next) => {
+router.post('/', requireAuth, async (req, res, next) => {
   try {
     const fixtures = await ensureSeeded()
     const address = await resolveHostelAddress('food')
     const action = String(req.body.action || '').toUpperCase()
-    const runner = runnerFrom(req.body)
+    const runner = runnerFrom(req)
     let result
     if (action === 'CLAIM_ORDERS') result = { orders: claimRelayOrders({ runner, orderIds: req.body.orderIds }) }
     else if (action === 'VERIFY_GATE_HANDOFF') result = { orders: verifyGateHandoff({ runner, orderIds: req.body.orderIds, batchHandoffOtp: req.body.batchHandoffOtp, sealPhotoConfirmed: req.body.sealPhotoConfirmed }) }
@@ -87,7 +99,7 @@ router.post('/', async (req, res, next) => {
     else if (action === 'VERIFY_SECURITY_COLLECTION') result = verifySecurityCollection({ orderId: req.body.orderId || req.body.relayOrderId, collectionOtp: req.body.collectionOtp || req.body.recipientPin })
     else return res.status(400).json({ message: 'Unsupported relay action' })
     const snapshot = await snapshotFor(req, fixtures, address)
-    res.json({ ok: true, action, ...result, ...snapshot, addressId: address.addressId, addressLabel: address.label, degraded: address.degraded, traces: [address.trace].filter(Boolean) })
+    res.json({ ok: true, action, ...publicActionResult(result), ...snapshot, addressId: address.addressId, addressLabel: address.label, degraded: address.degraded, traces: [address.trace].filter(Boolean) })
   } catch (error) {
     if (error.status) return res.status(error.status).json({ ok: false, message: error.message })
     next(error)

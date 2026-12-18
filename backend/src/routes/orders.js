@@ -2,38 +2,90 @@ import { Router } from 'express'
 import { orders, restaurants } from '../utils/seedData.js'
 import { optionalAuth, requireAuth, requireRole } from '../middleware/auth.js'
 import { safeTotal } from '../utils/validation.js'
+import {
+  claimRelayOrders,
+  getRelayOrder,
+  markPoolRewardClaimed,
+  registerRelayOrder,
+  verifyGateHandoff,
+  verifyNeighborPoolOrder
+} from '../lib/pool-relay-engine.js'
 
 const router = Router()
 let ioRef
 export function setOrderIo(io) { ioRef = io }
-router.post('/', requireAuth, (req, res) => { const { restaurantId, items, address, paymentMethod, coupon } = req.body; if (!restaurantId || !Array.isArray(items) || !items.length || !address) return res.status(400).json({ message: 'Restaurant, items and delivery address are required' }); const restaurant = restaurants.find((r) => r.id === restaurantId); if (!restaurant) return res.status(404).json({ message: 'Restaurant not found' }); const subtotal = safeTotal(items); const fees = subtotal > 599 ? 6 : 45; const total = Number(req.body.total) || subtotal + fees + Math.round(subtotal * .05); const order = { id: `CB-${Date.now().toString().slice(-7)}`, userId: req.user.id, restaurantId, restaurantName: restaurant.name, items, address, coupon: coupon || null, total, paymentMethod: paymentMethod || 'COD', paymentStatus: paymentMethod === 'COD' ? 'pending' : 'created', status: 'Order placed', eta: 5, createdAt: new Date().toISOString() }; orders.unshift(order); ioRef?.to(`order:${order.id}`).emit('order:update', order); simulateOrder(order); res.status(201).json({ order }) })
+
+function pickerFor(req) {
+  const email = String(req.user?.email || '').toLowerCase()
+  return {
+    runnerId: String(req.user?.id || ''),
+    collegeEmail: email,
+    // Keep runner eligibility tied to the authenticated account, not request-supplied identity fields.
+    collegeEmailVerified: email.endsWith('@college.edu'),
+    completedOrdersCount: 3
+  }
+}
+
+function engineOrderFor(id, order) {
+  return getRelayOrder(id) || getRelayOrder(order?.orderReference) || null
+}
+
+router.post('/', requireAuth, (req, res) => { const { restaurantId, items, address, paymentMethod, coupon } = req.body; if (!restaurantId || !Array.isArray(items) || !items.length || !address) return res.status(400).json({ message: 'Restaurant, items and delivery address are required' }); const restaurant = restaurants.find((r) => r.id === restaurantId); if (!restaurant) return res.status(404).json({ message: 'Restaurant not found' }); const subtotal = safeTotal(items); const fees = subtotal > 599 ? 6 : 45; const total = Number(req.body.total) || subtotal + fees + Math.round(subtotal * .05); const order = { id: `CB-${Date.now().toString().slice(-7)}`, userId: req.user.id, restaurantId, restaurantName: restaurant.name, items, address, coupon: coupon || null, total, paymentMethod: paymentMethod || 'COD', paymentStatus: paymentMethod === 'COD' ? 'pending' : 'created', status: 'Order placed', eta: 5, createdAt: new Date().toISOString() }; const isPooled = req.body.deliveryMode === 'POOL_RELAY' || req.body.pool?.isPooled === true || req.body.flexDropActive === true; if (isPooled) registerRelayOrder({ orderId: order.id, orderReference: order.id, restaurantName: restaurant.name, itemsSummary: items.map((item) => `${item.quantity || 1}× ${item.name || item.id}`).join(' · '), recipientName: req.user.name || 'Campus student', roomNumber: address, block: req.body.pool?.hostelBlock }); orders.unshift(order); ioRef?.to(`order:${order.id}`).emit('order:update', order); if (!isPooled) simulateOrder(order); res.status(201).json({ order }) })
 router.get('/', optionalAuth, (req, res) => { const list = req.user?.id ? orders.filter((o) => o.userId === req.user.id) : []; res.json({ orders: list }) })
 router.get('/:id', requireAuth, (req, res) => { const order = orders.find((o) => o.id === req.params.id && (o.userId === req.user.id || ['admin', 'restaurant'].includes(req.user.role))); order ? res.json({ order }) : res.status(404).json({ message: 'Order not found' }) })
 router.put('/:id/status', requireAuth, requireRole('admin', 'restaurant'), (req, res) => { const order = orders.find((o) => o.id === req.params.id); if (!order) return res.status(404).json({ message: 'Order not found' }); const allowed = ['Order placed', 'Restaurant accepted', 'Food preparation', 'Picked up', 'On the way', 'Delivered', 'Cancelled']; if (!allowed.includes(req.body.status)) return res.status(400).json({ message: 'Invalid order status' }); order.status = req.body.status; if (req.body.status === 'Delivered') order.eta = 0; ioRef?.to(`order:${order.id}`).emit('order:update', order); res.json({ order }) })
-router.post('/:id/rider-handover', optionalAuth, (req, res) => {
+router.post('/:id/rider-handover', requireAuth, (req, res) => {
   const otp = String(req.body?.otp || '').trim()
-  if (otp !== '4829') {
-    return res.status(400).json({ ok: false, message: 'Invalid rider handover OTP. Use 4829.' })
-  }
+  if (otp !== '4829') return res.status(400).json({ ok: false, message: 'Invalid rider handover OTP. Use 4829.' })
   const order = orders.find((o) => o.id === req.params.id)
+  const engineOrder = engineOrderFor(req.params.id, order)
+  if (engineOrder && !['GATE_HANDOFF_VERIFIED', 'DELIVERED_PIN_VERIFIED'].includes(engineOrder.status)) {
+    try {
+      const runner = pickerFor(req)
+      if (engineOrder.status === 'AT_GATE_READY_FOR_DROP') claimRelayOrders({ runner, orderIds: [engineOrder.orderId] })
+      if (getRelayOrder(engineOrder.orderId)?.status === 'CLAIMED_BY_RUNNER') verifyGateHandoff({ runner, orderIds: [engineOrder.orderId], sealPhotoConfirmed: true })
+    } catch (error) {
+      return res.status(error.status || 409).json({ ok: false, message: error.message })
+    }
+  }
   if (order) {
     order.status = 'Delivered'
     order.eta = 0
     order.riderHandoverVerified = true
     ioRef?.to(`order:${order.id}`).emit('order:update', order)
   }
-  res.json({ ok: true, status: 'Delivered', order: order || { id: req.params.id, status: 'Delivered', riderHandoverVerified: true } })
+  res.json({ ok: true, status: 'Delivered', engineStatus: getRelayOrder(engineOrder?.orderId)?.status || null, order: order || { id: req.params.id, status: 'Delivered', riderHandoverVerified: true } })
 })
-router.post('/:id/pool-handoff/complete', optionalAuth, (req, res) => {
+router.post('/:id/pool-handoff/complete', requireAuth, (req, res) => {
   const order = orders.find((o) => o.id === req.params.id)
-  if (order) {
-    order.status = 'Order Verified'
-    order.eta = 0
-    order.poolHandoffVerified = true
-    order.swiggyCashReward = 25
-    ioRef?.to(`order:${order.id}`).emit('order:update', order)
+  const engineOrder = engineOrderFor(req.params.id, order)
+  if (!engineOrder) return res.status(404).json({ ok: false, message: 'Pool relay order was not found' })
+  const runner = pickerFor(req)
+  if (engineOrder.runnerId !== runner.runnerId || !['GATE_HANDOFF_VERIFIED', 'DELIVERED_PIN_VERIFIED'].includes(engineOrder.status)) {
+    return res.status(409).json({ ok: false, message: 'Rider handoff must be verified for this pool order first' })
   }
-  res.json({ ok: true, rewardAmount: 25, rewardToken: 'SWIGGY-CASH-25', status: 'Order Verified', order: order || { id: req.params.id, status: 'Order Verified', poolHandoffVerified: true } })
+  const verifiedMates = Array.isArray(req.body?.verifiedMates) ? req.body.verifiedMates : []
+  if (!verifiedMates.length || verifiedMates.some((mate) => !mate || typeof mate !== 'object' || !mate.orderId || !mate.recipientPin)) {
+    return res.status(400).json({ ok: false, message: 'Each verified pool mate must include orderId and recipientPin' })
+  }
+  try {
+    const verifiedOrders = verifiedMates.map((mate) => verifyNeighborPoolOrder({ runner, relayOrderId: mate.orderId, recipientPin: mate.recipientPin }))
+    if (verifiedOrders.some((result) => !['DELIVERED_PIN_VERIFIED'].includes(result.order.status))) return res.status(409).json({ ok: false, message: 'Every pool mate must pass delivery OTP verification' })
+    const alreadyRewarded = order?.poolHandoffVerified === true || engineOrder.poolRewardClaimed === true
+    if (!alreadyRewarded) {
+      if (order) {
+        order.status = 'Order Verified'
+        order.eta = 0
+        order.poolHandoffVerified = true
+        order.swiggyCashReward = 25
+        ioRef?.to(`order:${order.id}`).emit('order:update', order)
+      }
+      markPoolRewardClaimed(engineOrder.orderId)
+    }
+    res.json({ ok: true, rewardAmount: 25, rewardToken: 'SWIGGY-CASH-25', alreadyRewarded, status: 'Order Verified', order: order || { id: req.params.id, status: 'Order Verified', poolHandoffVerified: true } })
+  } catch (error) {
+    res.status(error.status || 409).json({ ok: false, message: error.message })
+  }
 })
 function simulateOrder(order) { const updates = ['Restaurant accepted', 'Food preparation', 'Picked up', 'On the way', 'Delivered']; updates.forEach((status, index) => setTimeout(() => { const current = orders.find((item) => item.id === order.id); if (!current || current.status === 'Cancelled') return; current.status = status; current.eta = Math.max(0, (current.eta ?? 5) - 1); ioRef?.to(`order:${order.id}`).emit('order:update', current) }, (index + 1) * 90000)) }
 export default router

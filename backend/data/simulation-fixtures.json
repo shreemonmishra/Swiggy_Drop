@@ -17,23 +17,101 @@
       "reviews": 2450,
       "deliveryTime": 28,
       "priceForTwo": 520,
-      "cuisines": ["Biryani", "Mughlai"],
+      "cuisines": [
+        "Biryani",
+        "Mughlai"
+      ],
       "area": "Indiranagar",
       "offer": "20% OFF up to ₹100",
       "offerTag": "20% OFF",
       "image": "https://images.unsplash.com/photo-1563379091339-03246963d51a?auto=format&fit=crop&w=900&q=85",
       "menu": {
         "items": [
-          { "menu_item_id": "sim-behrouz-1", "name": "Subz Biryani Bowl", "description": "Fragrant basmati layered with seasonal vegetables and saffron.", "category": "Mains", "price": 189, "isVeg": true, "bestseller": true },
-          { "menu_item_id": "sim-behrouz-2", "name": "Chicken Biryani Bowl", "description": "Tender chicken, caramelised onions and aromatic basmati rice.", "category": "Mains", "price": 249, "isVeg": false, "bestseller": true },
-          { "menu_item_id": "sim-behrouz-3", "name": "Paneer Biryani Bowl", "description": "Charred paneer, mint and saffron rice with cooling raita.", "category": "Mains", "price": 229, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-behrouz-4", "name": "Chicken Seekh Kebab", "description": "Smoky minced chicken kebabs with mint chutney.", "category": "Starters", "price": 269, "isVeg": false, "bestseller": false },
-          { "menu_item_id": "sim-behrouz-5", "name": "Paneer Tikka", "description": "Tandoor-grilled paneer with peppers and onion.", "category": "Starters", "price": 219, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-behrouz-6", "name": "Mirchi Ka Salan", "description": "Peanuts, sesame and chillies in a rich Hyderabadi gravy.", "category": "Sides", "price": 99, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-behrouz-7", "name": "Garlic Naan", "description": "Soft tandoor bread brushed with garlic butter.", "category": "Breads & Sides", "price": 89, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-behrouz-8", "name": "Gulab Jamun", "description": "Warm khoya dumplings finished with cardamom syrup.", "category": "Desserts", "price": 79, "isVeg": true, "bestseller": false }
+          {
+            "menu_item_id": "sim-behrouz-1",
+            "name": "Subz Biryani Bowl",
+            "description": "Fragrant basmati layered with seasonal vegetables and saffron.",
+            "category": "Mains",
+            "price": 189,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-behrouz-2",
+            "name": "Chicken Biryani Bowl",
+            "description": "Tender chicken, caramelised onions and aromatic basmati rice.",
+            "category": "Mains",
+            "price": 249,
+            "isVeg": false,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-behrouz-3",
+            "name": "Paneer Biryani Bowl",
+            "description": "Charred paneer, mint and saffron rice with cooling raita.",
+            "category": "Mains",
+            "price": 229,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-behrouz-4",
+            "name": "Chicken Seekh Kebab",
+            "description": "Smoky minced chicken kebabs with mint chutney.",
+            "category": "Starters",
+            "price": 269,
+            "isVeg": false,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-behrouz-5",
+            "name": "Paneer Tikka",
+            "description": "Tandoor-grilled paneer with peppers and onion.",
+            "category": "Starters",
+            "price": 219,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-behrouz-6",
+            "name": "Mirchi Ka Salan",
+            "description": "Peanuts, sesame and chillies in a rich Hyderabadi gravy.",
+            "category": "Sides",
+            "price": 99,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-behrouz-7",
+            "name": "Garlic Naan",
+            "description": "Soft tandoor bread brushed with garlic butter.",
+            "category": "Breads & Sides",
+            "price": 89,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-behrouz-8",
+            "name": "Gulab Jamun",
+            "description": "Warm khoya dumplings finished with cardamom syrup.",
+            "category": "Desserts",
+            "price": 79,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-behrouz-extra-9",
+            "name": "Chicken Biryani Family Box",
+            "description": "A generous biryani box for sharing with raita.",
+            "category": "Combos",
+            "price": 299,
+            "isVeg": false,
+            "bestseller": false
+          }
         ]
-      }
+      },
+      "hasOffer": true,
+      "isNew": false
     },
     {
       "restaurantId": "sim-lunchbox",
@@ -43,23 +121,102 @@
       "reviews": 1880,
       "deliveryTime": 25,
       "priceForTwo": 420,
-      "cuisines": ["North Indian", "Thalis", "Home Style"],
+      "cuisines": [
+        "North Indian",
+        "Thalis",
+        "Home Style"
+      ],
       "area": "Koramangala",
       "offer": "₹125 OFF above ₹399",
       "offerTag": "₹125 OFF",
       "image": "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=900&q=85",
       "menu": {
         "items": [
-          { "menu_item_id": "sim-lunchbox-1", "name": "Rajma Rice Meal", "description": "Slow-cooked rajma, steamed rice, salad and pickle.", "category": "Meals & Thalis", "price": 149, "isVeg": true, "bestseller": true },
-          { "menu_item_id": "sim-lunchbox-2", "name": "Dal Tadka Rice Meal", "description": "Yellow dal tempered with garlic, rice and seasonal sabzi.", "category": "Meals & Thalis", "price": 139, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-lunchbox-3", "name": "Chicken Curry Rice Meal", "description": "Homestyle chicken curry with rice, onions and lemon.", "category": "Meals & Thalis", "price": 209, "isVeg": false, "bestseller": true },
-          { "menu_item_id": "sim-lunchbox-4", "name": "Paneer Makhani Thali", "description": "Paneer gravy, dal, two rotis, rice and a sweet.", "category": "Meals & Thalis", "price": 229, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-lunchbox-5", "name": "Aloo Paratha", "description": "Two stuffed parathas with curd and tangy pickle.", "category": "Breakfast", "price": 129, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-lunchbox-6", "name": "Butter Roti", "description": "Soft whole-wheat tandoor roti with butter.", "category": "Breads & Sides", "price": 69, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-lunchbox-7", "name": "Boondi Raita", "description": "Chilled yoghurt with spiced boondi and coriander.", "category": "Breads & Sides", "price": 79, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-lunchbox-8", "name": "Moong Dal Halwa", "description": "Slow-cooked lentil halwa with nuts.", "category": "Desserts", "price": 99, "isVeg": true, "bestseller": false }
+          {
+            "menu_item_id": "sim-lunchbox-1",
+            "name": "Rajma Rice Meal",
+            "description": "Slow-cooked rajma, steamed rice, salad and pickle.",
+            "category": "Meals & Thalis",
+            "price": 149,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-lunchbox-2",
+            "name": "Dal Tadka Rice Meal",
+            "description": "Yellow dal tempered with garlic, rice and seasonal sabzi.",
+            "category": "Meals & Thalis",
+            "price": 139,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-lunchbox-3",
+            "name": "Chicken Curry Rice Meal",
+            "description": "Homestyle chicken curry with rice, onions and lemon.",
+            "category": "Meals & Thalis",
+            "price": 209,
+            "isVeg": false,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-lunchbox-4",
+            "name": "Paneer Makhani Thali",
+            "description": "Paneer gravy, dal, two rotis, rice and a sweet.",
+            "category": "Meals & Thalis",
+            "price": 229,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-lunchbox-5",
+            "name": "Aloo Paratha",
+            "description": "Two stuffed parathas with curd and tangy pickle.",
+            "category": "Breakfast",
+            "price": 129,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-lunchbox-6",
+            "name": "Butter Roti",
+            "description": "Soft whole-wheat tandoor roti with butter.",
+            "category": "Breads & Sides",
+            "price": 69,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-lunchbox-7",
+            "name": "Boondi Raita",
+            "description": "Chilled yoghurt with spiced boondi and coriander.",
+            "category": "Breads & Sides",
+            "price": 79,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-lunchbox-8",
+            "name": "Moong Dal Halwa",
+            "description": "Slow-cooked lentil halwa with nuts.",
+            "category": "Desserts",
+            "price": 99,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-lunchbox-extra-9",
+            "name": "Chole Bhature Combo",
+            "description": "Spiced chickpeas with fluffy bhature and pickle.",
+            "category": "Meals & Thalis",
+            "price": 189,
+            "isVeg": true,
+            "bestseller": false
+          }
         ]
-      }
+      },
+      "hasOffer": true,
+      "isNew": false
     },
     {
       "restaurantId": "sim-faasos",
@@ -69,23 +226,102 @@
       "reviews": 2160,
       "deliveryTime": 23,
       "priceForTwo": 450,
-      "cuisines": ["Rolls", "Wraps", "Fast Food"],
+      "cuisines": [
+        "Rolls",
+        "Wraps",
+        "Fast Food"
+      ],
       "area": "HSR Layout",
       "offer": "Flat ₹100 OFF above ₹499",
       "offerTag": "₹100 OFF",
       "image": "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=900&q=85",
       "menu": {
         "items": [
-          { "menu_item_id": "sim-faasos-1", "name": "Paneer Tikka Wrap", "description": "Smoky paneer, mint mayo and crunchy onions in a soft wrap.", "category": "Wraps & Rolls", "price": 179, "isVeg": true, "bestseller": true },
-          { "menu_item_id": "sim-faasos-2", "name": "Chicken Tikka Wrap", "description": "Charred chicken tikka with salad and creamy mint sauce.", "category": "Wraps & Rolls", "price": 209, "isVeg": false, "bestseller": true },
-          { "menu_item_id": "sim-faasos-3", "name": "Peri Peri Chicken Roll", "description": "Spiced chicken, peppers and cheese rolled to order.", "category": "Wraps & Rolls", "price": 229, "isVeg": false, "bestseller": false },
-          { "menu_item_id": "sim-faasos-4", "name": "Cheesy Corn Salsa Wrap", "description": "Sweet corn, cheese, salsa and lettuce in a toasted wrap.", "category": "Wraps & Rolls", "price": 159, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-faasos-5", "name": "Masala Fries", "description": "Crisp fries tossed with tangy Indian masala.", "category": "Sides", "price": 99, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-faasos-6", "name": "Chicken Popcorn", "description": "Bite-sized crispy chicken with smoky dip.", "category": "Starters", "price": 189, "isVeg": false, "bestseller": false },
-          { "menu_item_id": "sim-faasos-7", "name": "Chocolate Brownie", "description": "Warm, fudgy brownie for a quick sweet finish.", "category": "Desserts", "price": 109, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-faasos-8", "name": "Masala Lemonade", "description": "Chilled lemon cooler with black salt and mint.", "category": "Beverages", "price": 69, "isVeg": true, "bestseller": false }
+          {
+            "menu_item_id": "sim-faasos-1",
+            "name": "Paneer Tikka Wrap",
+            "description": "Smoky paneer, mint mayo and crunchy onions in a soft wrap.",
+            "category": "Wraps & Rolls",
+            "price": 179,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-faasos-2",
+            "name": "Chicken Tikka Wrap",
+            "description": "Charred chicken tikka with salad and creamy mint sauce.",
+            "category": "Wraps & Rolls",
+            "price": 209,
+            "isVeg": false,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-faasos-3",
+            "name": "Peri Peri Chicken Roll",
+            "description": "Spiced chicken, peppers and cheese rolled to order.",
+            "category": "Wraps & Rolls",
+            "price": 229,
+            "isVeg": false,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-faasos-4",
+            "name": "Cheesy Corn Salsa Wrap",
+            "description": "Sweet corn, cheese, salsa and lettuce in a toasted wrap.",
+            "category": "Wraps & Rolls",
+            "price": 159,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-faasos-5",
+            "name": "Masala Fries",
+            "description": "Crisp fries tossed with tangy Indian masala.",
+            "category": "Sides",
+            "price": 99,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-faasos-6",
+            "name": "Chicken Popcorn",
+            "description": "Bite-sized crispy chicken with smoky dip.",
+            "category": "Starters",
+            "price": 189,
+            "isVeg": false,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-faasos-7",
+            "name": "Chocolate Brownie",
+            "description": "Warm, fudgy brownie for a quick sweet finish.",
+            "category": "Desserts",
+            "price": 109,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-faasos-8",
+            "name": "Masala Lemonade",
+            "description": "Chilled lemon cooler with black salt and mint.",
+            "category": "Beverages",
+            "price": 69,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-faasos-extra-9",
+            "name": "Paneer Salsa Pocket",
+            "description": "Toasted pocket filled with paneer, salsa and cheese.",
+            "category": "Wraps & Rolls",
+            "price": 169,
+            "isVeg": true,
+            "bestseller": false
+          }
         ]
-      }
+      },
+      "hasOffer": true,
+      "isNew": false
     },
     {
       "restaurantId": "sim-ovenstory",
@@ -95,23 +331,102 @@
       "reviews": 1720,
       "deliveryTime": 31,
       "priceForTwo": 600,
-      "cuisines": ["Pizza", "Italian", "Fast Food"],
+      "cuisines": [
+        "Pizza",
+        "Italian",
+        "Fast Food"
+      ],
       "area": "Whitefield",
       "offer": "Buy 1 Get 1 on select pizzas",
       "offerTag": "BOGO",
       "image": "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=900&q=85",
       "menu": {
         "items": [
-          { "menu_item_id": "sim-ovenstory-1", "name": "Farmhouse Pizza", "description": "Mushroom, capsicum, onion and mozzarella on a crisp base.", "category": "Pizzas", "price": 249, "isVeg": true, "bestseller": true },
-          { "menu_item_id": "sim-ovenstory-2", "name": "Paneer Tikka Pizza", "description": "Tandoori paneer, onion, peppers and smoky sauce.", "category": "Pizzas", "price": 269, "isVeg": true, "bestseller": true },
-          { "menu_item_id": "sim-ovenstory-3", "name": "Chicken Pepperoni Pizza", "description": "Chicken pepperoni, jalapenos and extra mozzarella.", "category": "Pizzas", "price": 289, "isVeg": false, "bestseller": false },
-          { "menu_item_id": "sim-ovenstory-4", "name": "BBQ Chicken Pizza", "description": "Smoky BBQ chicken, sweet corn and onion.", "category": "Pizzas", "price": 279, "isVeg": false, "bestseller": false },
-          { "menu_item_id": "sim-ovenstory-5", "name": "Garlic Bread", "description": "Toasted bread with garlic butter and herbs.", "category": "Sides", "price": 109, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-ovenstory-6", "name": "Cheesy Dip", "description": "Creamy cheese dip for your crusts and sides.", "category": "Sides", "price": 79, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-ovenstory-7", "name": "Choco Lava Cake", "description": "Warm chocolate cake with a molten centre.", "category": "Desserts", "price": 129, "isVeg": true, "bestseller": true },
-          { "menu_item_id": "sim-ovenstory-8", "name": "Peach Iced Tea", "description": "Chilled peach tea with a bright citrus finish.", "category": "Beverages", "price": 89, "isVeg": true, "bestseller": false }
+          {
+            "menu_item_id": "sim-ovenstory-1",
+            "name": "Farmhouse Pizza",
+            "description": "Mushroom, capsicum, onion and mozzarella on a crisp base.",
+            "category": "Pizzas",
+            "price": 249,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-ovenstory-2",
+            "name": "Paneer Tikka Pizza",
+            "description": "Tandoori paneer, onion, peppers and smoky sauce.",
+            "category": "Pizzas",
+            "price": 269,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-ovenstory-3",
+            "name": "Chicken Pepperoni Pizza",
+            "description": "Chicken pepperoni, jalapenos and extra mozzarella.",
+            "category": "Pizzas",
+            "price": 289,
+            "isVeg": false,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-ovenstory-4",
+            "name": "BBQ Chicken Pizza",
+            "description": "Smoky BBQ chicken, sweet corn and onion.",
+            "category": "Pizzas",
+            "price": 279,
+            "isVeg": false,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-ovenstory-5",
+            "name": "Garlic Bread",
+            "description": "Toasted bread with garlic butter and herbs.",
+            "category": "Sides",
+            "price": 109,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-ovenstory-6",
+            "name": "Cheesy Dip",
+            "description": "Creamy cheese dip for your crusts and sides.",
+            "category": "Sides",
+            "price": 79,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-ovenstory-7",
+            "name": "Choco Lava Cake",
+            "description": "Warm chocolate cake with a molten centre.",
+            "category": "Desserts",
+            "price": 129,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-ovenstory-8",
+            "name": "Peach Iced Tea",
+            "description": "Chilled peach tea with a bright citrus finish.",
+            "category": "Beverages",
+            "price": 89,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-ovenstory-extra-9",
+            "name": "Margherita Pizza",
+            "description": "Classic tomato, basil and mozzarella pizza.",
+            "category": "Pizzas",
+            "price": 199,
+            "isVeg": true,
+            "bestseller": false
+          }
         ]
-      }
+      },
+      "hasOffer": true,
+      "isNew": false
     },
     {
       "restaurantId": "sim-goodbowl",
@@ -121,23 +436,102 @@
       "reviews": 1320,
       "deliveryTime": 27,
       "priceForTwo": 480,
-      "cuisines": ["Rice Bowls", "Asian", "Healthy Food"],
+      "cuisines": [
+        "Rice Bowls",
+        "Asian",
+        "Healthy Food"
+      ],
       "area": "Jayanagar",
       "offer": "15% OFF up to ₹120",
       "offerTag": "15% OFF",
       "image": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=85",
       "menu": {
         "items": [
-          { "menu_item_id": "sim-goodbowl-1", "name": "Paneer Tikka Rice Bowl", "description": "Cumin rice, paneer tikka, greens and mint dressing.", "category": "Rice Bowls", "price": 219, "isVeg": true, "bestseller": true },
-          { "menu_item_id": "sim-goodbowl-2", "name": "Chicken Teriyaki Bowl", "description": "Teriyaki chicken, rice, sesame and crunchy vegetables.", "category": "Rice Bowls", "price": 259, "isVeg": false, "bestseller": true },
-          { "menu_item_id": "sim-goodbowl-3", "name": "Rajma Quinoa Bowl", "description": "Rajma, quinoa, corn salsa and avocado crema.", "category": "Healthy Bowls", "price": 229, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-goodbowl-4", "name": "Egg Fried Rice Bowl", "description": "Wok-tossed rice, egg, vegetables and spring onion.", "category": "Rice Bowls", "price": 199, "isVeg": false, "bestseller": false },
-          { "menu_item_id": "sim-goodbowl-5", "name": "Hummus Pita Plate", "description": "Creamy hummus, toasted pita and fresh salad.", "category": "Starters", "price": 169, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-goodbowl-6", "name": "Sesame Cucumber Salad", "description": "Cool cucumber, sesame and chilli dressing.", "category": "Sides", "price": 99, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-goodbowl-7", "name": "Mango Yoghurt", "description": "Thick yoghurt blended with ripe mango.", "category": "Desserts", "price": 109, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-goodbowl-8", "name": "Cold Coffee", "description": "Chilled coffee with milk and a light foam.", "category": "Beverages", "price": 119, "isVeg": true, "bestseller": false }
+          {
+            "menu_item_id": "sim-goodbowl-1",
+            "name": "Paneer Tikka Rice Bowl",
+            "description": "Cumin rice, paneer tikka, greens and mint dressing.",
+            "category": "Rice Bowls",
+            "price": 219,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-goodbowl-2",
+            "name": "Chicken Teriyaki Bowl",
+            "description": "Teriyaki chicken, rice, sesame and crunchy vegetables.",
+            "category": "Rice Bowls",
+            "price": 259,
+            "isVeg": false,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-goodbowl-3",
+            "name": "Rajma Quinoa Bowl",
+            "description": "Rajma, quinoa, corn salsa and avocado crema.",
+            "category": "Healthy Bowls",
+            "price": 229,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-goodbowl-4",
+            "name": "Egg Fried Rice Bowl",
+            "description": "Wok-tossed rice, egg, vegetables and spring onion.",
+            "category": "Rice Bowls",
+            "price": 199,
+            "isVeg": false,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-goodbowl-5",
+            "name": "Hummus Pita Plate",
+            "description": "Creamy hummus, toasted pita and fresh salad.",
+            "category": "Starters",
+            "price": 169,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-goodbowl-6",
+            "name": "Sesame Cucumber Salad",
+            "description": "Cool cucumber, sesame and chilli dressing.",
+            "category": "Sides",
+            "price": 99,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-goodbowl-7",
+            "name": "Mango Yoghurt",
+            "description": "Thick yoghurt blended with ripe mango.",
+            "category": "Desserts",
+            "price": 109,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-goodbowl-8",
+            "name": "Cold Coffee",
+            "description": "Chilled coffee with milk and a light foam.",
+            "category": "Beverages",
+            "price": 119,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-goodbowl-extra-9",
+            "name": "Peri Peri Chicken Bowl",
+            "description": "Spiced chicken, rice, greens and peri peri dressing.",
+            "category": "Rice Bowls",
+            "price": 269,
+            "isVeg": false,
+            "bestseller": false
+          }
         ]
-      }
+      },
+      "hasOffer": true,
+      "isNew": false
     },
     {
       "restaurantId": "sim-sweettruth",
@@ -147,23 +541,102 @@
       "reviews": 940,
       "deliveryTime": 29,
       "priceForTwo": 420,
-      "cuisines": ["Desserts", "Cakes", "Bakery"],
+      "cuisines": [
+        "Desserts",
+        "Cakes",
+        "Bakery"
+      ],
       "area": "Bellandur",
       "offer": "Flat ₹75 OFF above ₹399",
       "offerTag": "₹75 OFF",
       "image": "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=85",
       "menu": {
         "items": [
-          { "menu_item_id": "sim-sweettruth-1", "name": "Chocolate Truffle Cake", "description": "Rich chocolate sponge layered with silky ganache.", "category": "Cakes", "price": 249, "isVeg": true, "bestseller": true },
-          { "menu_item_id": "sim-sweettruth-2", "name": "Red Velvet Pastry", "description": "Velvety cocoa sponge with cream cheese frosting.", "category": "Cakes", "price": 149, "isVeg": true, "bestseller": true },
-          { "menu_item_id": "sim-sweettruth-3", "name": "Baked Cheesecake", "description": "Creamy baked cheesecake with biscuit crumb.", "category": "Cakes", "price": 229, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-sweettruth-4", "name": "Choco Chip Cookie", "description": "Soft-baked cookie with dark chocolate chunks.", "category": "Bakery", "price": 89, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-sweettruth-5", "name": "Blueberry Muffin", "description": "Buttery muffin packed with blueberry pockets.", "category": "Bakery", "price": 109, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-sweettruth-6", "name": "Cinnamon Roll", "description": "Soft spiral roll with cinnamon sugar and glaze.", "category": "Bakery", "price": 129, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-sweettruth-7", "name": "Belgian Hot Chocolate", "description": "Warm cocoa with a thick chocolate finish.", "category": "Beverages", "price": 159, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-sweettruth-8", "name": "Classic Cold Coffee", "description": "Chilled creamy coffee with cocoa dust.", "category": "Beverages", "price": 129, "isVeg": true, "bestseller": false }
+          {
+            "menu_item_id": "sim-sweettruth-1",
+            "name": "Chocolate Truffle Cake",
+            "description": "Rich chocolate sponge layered with silky ganache.",
+            "category": "Cakes",
+            "price": 249,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-sweettruth-2",
+            "name": "Red Velvet Pastry",
+            "description": "Velvety cocoa sponge with cream cheese frosting.",
+            "category": "Cakes",
+            "price": 149,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-sweettruth-3",
+            "name": "Baked Cheesecake",
+            "description": "Creamy baked cheesecake with biscuit crumb.",
+            "category": "Cakes",
+            "price": 229,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-sweettruth-4",
+            "name": "Choco Chip Cookie",
+            "description": "Soft-baked cookie with dark chocolate chunks.",
+            "category": "Bakery",
+            "price": 89,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-sweettruth-5",
+            "name": "Blueberry Muffin",
+            "description": "Buttery muffin packed with blueberry pockets.",
+            "category": "Bakery",
+            "price": 109,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-sweettruth-6",
+            "name": "Cinnamon Roll",
+            "description": "Soft spiral roll with cinnamon sugar and glaze.",
+            "category": "Bakery",
+            "price": 129,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-sweettruth-7",
+            "name": "Belgian Hot Chocolate",
+            "description": "Warm cocoa with a thick chocolate finish.",
+            "category": "Beverages",
+            "price": 159,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-sweettruth-8",
+            "name": "Classic Cold Coffee",
+            "description": "Chilled creamy coffee with cocoa dust.",
+            "category": "Beverages",
+            "price": 129,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-sweettruth-extra-9",
+            "name": "Lotus Biscoff Cheesecake",
+            "description": "Creamy cheesecake with caramelised biscuit crumb.",
+            "category": "Cakes",
+            "price": 249,
+            "isVeg": true,
+            "bestseller": false
+          }
         ]
-      }
+      },
+      "hasOffer": true,
+      "isNew": false
     },
     {
       "restaurantId": "sim-burgerking",
@@ -173,23 +646,102 @@
       "reviews": 3180,
       "deliveryTime": 24,
       "priceForTwo": 500,
-      "cuisines": ["Burgers", "American", "Fast Food"],
+      "cuisines": [
+        "Burgers",
+        "American",
+        "Fast Food"
+      ],
       "area": "Marathahalli",
       "offer": "Free delivery on orders above ₹399",
       "offerTag": "FREE DELIVERY",
       "image": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=85",
       "menu": {
         "items": [
-          { "menu_item_id": "sim-burgerking-1", "name": "Veg Whopper", "description": "Crispy veg patty, lettuce, tomato and signature sauce.", "category": "Burgers", "price": 189, "isVeg": true, "bestseller": true },
-          { "menu_item_id": "sim-burgerking-2", "name": "Chicken Whopper", "description": "Grilled chicken patty with fresh salad and sauce.", "category": "Burgers", "price": 229, "isVeg": false, "bestseller": true },
-          { "menu_item_id": "sim-burgerking-3", "name": "Crispy Veg Burger", "description": "Crunchy vegetable patty with tangy mayonnaise.", "category": "Burgers", "price": 139, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-burgerking-4", "name": "Chicken Wings", "description": "Crispy wings tossed in smoky pepper seasoning.", "category": "Starters", "price": 209, "isVeg": false, "bestseller": false },
-          { "menu_item_id": "sim-burgerking-5", "name": "Peri Peri Fries", "description": "Crisp fries with a spicy peri peri dusting.", "category": "Sides", "price": 99, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-burgerking-6", "name": "Cheesy Dip", "description": "Smooth cheese dip for fries and burgers.", "category": "Sides", "price": 69, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-burgerking-7", "name": "Chocolate Mousse Cup", "description": "Chilled chocolate mousse with cookie crumble.", "category": "Desserts", "price": 109, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-burgerking-8", "name": "Coke Zero", "description": "Chilled zero-sugar cola.", "category": "Beverages", "price": 79, "isVeg": true, "bestseller": false }
+          {
+            "menu_item_id": "sim-burgerking-1",
+            "name": "Veg Whopper",
+            "description": "Crispy veg patty, lettuce, tomato and signature sauce.",
+            "category": "Burgers",
+            "price": 189,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-burgerking-2",
+            "name": "Chicken Whopper",
+            "description": "Grilled chicken patty with fresh salad and sauce.",
+            "category": "Burgers",
+            "price": 229,
+            "isVeg": false,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-burgerking-3",
+            "name": "Crispy Veg Burger",
+            "description": "Crunchy vegetable patty with tangy mayonnaise.",
+            "category": "Burgers",
+            "price": 139,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-burgerking-4",
+            "name": "Chicken Wings",
+            "description": "Crispy wings tossed in smoky pepper seasoning.",
+            "category": "Starters",
+            "price": 209,
+            "isVeg": false,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-burgerking-5",
+            "name": "Peri Peri Fries",
+            "description": "Crisp fries with a spicy peri peri dusting.",
+            "category": "Sides",
+            "price": 99,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-burgerking-6",
+            "name": "Cheesy Dip",
+            "description": "Smooth cheese dip for fries and burgers.",
+            "category": "Sides",
+            "price": 69,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-burgerking-7",
+            "name": "Chocolate Mousse Cup",
+            "description": "Chilled chocolate mousse with cookie crumble.",
+            "category": "Desserts",
+            "price": 109,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-burgerking-8",
+            "name": "Coke Zero",
+            "description": "Chilled zero-sugar cola.",
+            "category": "Beverages",
+            "price": 79,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-burgerking-extra-9",
+            "name": "King Fries",
+            "description": "Golden fries with a lightly salted crunch.",
+            "category": "Sides",
+            "price": 89,
+            "isVeg": true,
+            "bestseller": false
+          }
         ]
-      }
+      },
+      "hasOffer": true,
+      "isNew": false
     },
     {
       "restaurantId": "sim-southtiffin",
@@ -199,40 +751,709 @@
       "reviews": 2040,
       "deliveryTime": 20,
       "priceForTwo": 320,
-      "cuisines": ["South Indian", "Breakfast", "Pure Veg"],
+      "cuisines": [
+        "South Indian",
+        "Breakfast",
+        "Pure Veg"
+      ],
       "area": "Jayanagar",
       "offer": "10% OFF up to ₹75",
       "offerTag": "10% OFF",
       "image": "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=900&q=85",
       "menu": {
         "items": [
-          { "menu_item_id": "sim-southtiffin-1", "name": "Masala Dosa", "description": "Crisp dosa with potato palya, sambar and chutneys.", "category": "Tiffin", "price": 129, "isVeg": true, "bestseller": true },
-          { "menu_item_id": "sim-southtiffin-2", "name": "Ghee Podi Idli", "description": "Soft idlis coated in ghee podi with sambar.", "category": "Tiffin", "price": 109, "isVeg": true, "bestseller": true },
-          { "menu_item_id": "sim-southtiffin-3", "name": "Set Dosa", "description": "Three fluffy dosas with vegetable saagu and chutney.", "category": "Tiffin", "price": 139, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-southtiffin-4", "name": "Vada Sambar", "description": "Crisp lentil vadas soaked with hot sambar.", "category": "Tiffin", "price": 89, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-southtiffin-5", "name": "Pongal", "description": "Comforting rice and lentil pongal with pepper and ghee.", "category": "Breakfast", "price": 119, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-southtiffin-6", "name": "Medu Vada", "description": "Two crisp urad dal vadas with coconut chutney.", "category": "Sides", "price": 79, "isVeg": true, "bestseller": false },
-          { "menu_item_id": "sim-southtiffin-7", "name": "Filter Coffee", "description": "Strong, frothy South Indian filter coffee.", "category": "Beverages", "price": 69, "isVeg": true, "bestseller": true },
-          { "menu_item_id": "sim-southtiffin-8", "name": "Kesari Bath", "description": "Warm semolina sweet with saffron and cashews.", "category": "Desserts", "price": 79, "isVeg": true, "bestseller": false }
+          {
+            "menu_item_id": "sim-southtiffin-1",
+            "name": "Masala Dosa",
+            "description": "Crisp dosa with potato palya, sambar and chutneys.",
+            "category": "Tiffin",
+            "price": 129,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-southtiffin-2",
+            "name": "Ghee Podi Idli",
+            "description": "Soft idlis coated in ghee podi with sambar.",
+            "category": "Tiffin",
+            "price": 109,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-southtiffin-3",
+            "name": "Set Dosa",
+            "description": "Three fluffy dosas with vegetable saagu and chutney.",
+            "category": "Tiffin",
+            "price": 139,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-southtiffin-4",
+            "name": "Vada Sambar",
+            "description": "Crisp lentil vadas soaked with hot sambar.",
+            "category": "Tiffin",
+            "price": 89,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-southtiffin-5",
+            "name": "Pongal",
+            "description": "Comforting rice and lentil pongal with pepper and ghee.",
+            "category": "Breakfast",
+            "price": 119,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-southtiffin-6",
+            "name": "Medu Vada",
+            "description": "Two crisp urad dal vadas with coconut chutney.",
+            "category": "Sides",
+            "price": 79,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-southtiffin-7",
+            "name": "Filter Coffee",
+            "description": "Strong, frothy South Indian filter coffee.",
+            "category": "Beverages",
+            "price": 69,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-southtiffin-8",
+            "name": "Kesari Bath",
+            "description": "Warm semolina sweet with saffron and cashews.",
+            "category": "Desserts",
+            "price": 79,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-southtiffin-extra-9",
+            "name": "Rava Upma",
+            "description": "Soft semolina upma with vegetables and curry leaves.",
+            "category": "Breakfast",
+            "price": 99,
+            "isVeg": true,
+            "bestseller": false
+          }
         ]
-      }
+      },
+      "hasOffer": true,
+      "isNew": false
+    },
+    {
+      "restaurantId": "sim-wowmomo",
+      "name": "Wow! Momo",
+      "availabilityStatus": "OPEN",
+      "rating": 4.3,
+      "reviews": 1680,
+      "deliveryTime": 26,
+      "priceForTwo": 460,
+      "cuisines": [
+        "Momos",
+        "Chinese",
+        "Noodles"
+      ],
+      "area": "Koramangala",
+      "offer": "Flat ₹100 OFF above ₹399",
+      "offerTag": "₹100 OFF",
+      "image": "https://images.unsplash.com/photo-1496116218417-1a781b1f3dad?auto=format&fit=crop&w=900&q=85",
+      "menu": {
+        "items": [
+          {
+            "menu_item_id": "sim-wowmomo-veg-steamed-momos",
+            "name": "Veg Steamed Momos",
+            "description": "Soft vegetable dumplings with chilli dip.",
+            "category": "Momos",
+            "price": 149,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-wowmomo-chicken-steamed-momos",
+            "name": "Chicken Steamed Momos",
+            "description": "Juicy chicken dumplings with spicy chutney.",
+            "category": "Momos",
+            "price": 189,
+            "isVeg": false,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-wowmomo-fried-momos",
+            "name": "Pan Fried Momos",
+            "description": "Crisp-bottomed dumplings tossed with garlic chilli sauce.",
+            "category": "Momos",
+            "price": 179,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-wowmomo-kurkure-momos",
+            "name": "Kurkure Momos",
+            "description": "Crunch-coated momos with creamy dip.",
+            "category": "Starters",
+            "price": 199,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-wowmomo-hakka-noodles",
+            "name": "Veg Hakka Noodles",
+            "description": "Wok-tossed noodles, vegetables and spring onion.",
+            "category": "Noodles",
+            "price": 179,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-wowmomo-chicken-noodles",
+            "name": "Chicken Hakka Noodles",
+            "description": "Smoky noodles with chicken and fresh vegetables.",
+            "category": "Noodles",
+            "price": 219,
+            "isVeg": false,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-wowmomo-chilli-paneer",
+            "name": "Chilli Paneer",
+            "description": "Crisp paneer in a glossy Indo-Chinese sauce.",
+            "category": "Starters",
+            "price": 229,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-wowmomo-lemon-iced-tea",
+            "name": "Lemon Iced Tea",
+            "description": "Bright, chilled lemon tea.",
+            "category": "Beverages",
+            "price": 79,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-wowmomo-extra-9",
+            "name": "Momo Platter",
+            "description": "A shareable platter of steamed and fried momos.",
+            "category": "Combos",
+            "price": 249,
+            "isVeg": true,
+            "bestseller": false
+          }
+        ]
+      },
+      "hasOffer": true,
+      "isNew": true,
+      "launchedLabel": "NEW",
+      "introOffer": "Welcome offer for new campus kitchen"
+    },
+    {
+      "restaurantId": "sim-punjabitadka",
+      "name": "Punjabi Tadka Dhaba",
+      "availabilityStatus": "OPEN",
+      "rating": 4.4,
+      "reviews": 1460,
+      "deliveryTime": 30,
+      "priceForTwo": 520,
+      "cuisines": [
+        "North Indian",
+        "Parathas",
+        "Tandoori"
+      ],
+      "area": "Indiranagar",
+      "offer": "20% OFF up to ₹125",
+      "offerTag": "20% OFF",
+      "image": "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=85",
+      "menu": {
+        "items": [
+          {
+            "menu_item_id": "sim-punjabitadka-dal-makhani",
+            "name": "Dal Makhani",
+            "description": "Slow-cooked black lentils with butter and cream.",
+            "category": "Mains",
+            "price": 189,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-punjabitadka-shahi-paneer",
+            "name": "Shahi Paneer",
+            "description": "Paneer in a rich tomato and cashew gravy.",
+            "category": "Mains",
+            "price": 219,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-punjabitadka-dal-tadka",
+            "name": "Dal Tadka",
+            "description": "Yellow lentils tempered with cumin, garlic and ghee.",
+            "category": "Mains",
+            "price": 149,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-punjabitadka-chicken-tikka",
+            "name": "Tandoori Chicken Tikka",
+            "description": "Charred chicken pieces with mint chutney.",
+            "category": "Tandoori",
+            "price": 269,
+            "isVeg": false,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-punjabitadka-aloo-paratha",
+            "name": "Aloo Pyaz Paratha",
+            "description": "Stuffed paratha with curd and pickle.",
+            "category": "Parathas",
+            "price": 129,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-punjabitadka-paneer-paratha",
+            "name": "Paneer Paratha",
+            "description": "Crumbled paneer, spices and coriander in a crisp paratha.",
+            "category": "Parathas",
+            "price": 159,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-punjabitadka-tandoori-roti",
+            "name": "Tandoori Roti",
+            "description": "Whole wheat roti baked in the tandoor.",
+            "category": "Breads & Sides",
+            "price": 49,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-punjabitadka-lassi",
+            "name": "Sweet Lassi",
+            "description": "Thick chilled yoghurt drink with cardamom.",
+            "category": "Beverages",
+            "price": 89,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-punjabitadka-extra-9",
+            "name": "Jeera Rice",
+            "description": "Basmati rice tempered with cumin and coriander.",
+            "category": "Breads & Sides",
+            "price": 119,
+            "isVeg": true,
+            "bestseller": false
+          }
+        ]
+      },
+      "hasOffer": true,
+      "isNew": true,
+      "launchedLabel": "NEW",
+      "introOffer": "Welcome offer for new campus kitchen"
+    },
+    {
+      "restaurantId": "sim-chaipoint",
+      "name": "Chai Point & Snacks",
+      "availabilityStatus": "OPEN",
+      "rating": 4.2,
+      "reviews": 1180,
+      "deliveryTime": 22,
+      "priceForTwo": 300,
+      "cuisines": [
+        "Chai",
+        "Sandwiches",
+        "Snacks"
+      ],
+      "area": "HSR Layout",
+      "offer": "Free delivery above ₹299",
+      "offerTag": "FREE DELIVERY",
+      "image": "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=900&q=85",
+      "menu": {
+        "items": [
+          {
+            "menu_item_id": "sim-chaipoint-adrak-chai",
+            "name": "Adrak Chai",
+            "description": "Strong milk tea brewed with fresh ginger.",
+            "category": "Chai",
+            "price": 59,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-chaipoint-cutting-chai",
+            "name": "Cutting Chai",
+            "description": "A small glass of classic masala tea.",
+            "category": "Chai",
+            "price": 49,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-chaipoint-paneer-sandwich",
+            "name": "Paneer Tikka Sandwich",
+            "description": "Grilled sandwich with paneer, peppers and mint chutney.",
+            "category": "Sandwiches",
+            "price": 169,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-chaipoint-corn-sandwich",
+            "name": "Masala Corn Sandwich",
+            "description": "Sweet corn, cheese and green chutney on toasted bread.",
+            "category": "Sandwiches",
+            "price": 139,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-chaipoint-cheese-maggi",
+            "name": "Cheese Masala Maggi",
+            "description": "Two-minute noodles with vegetables and melted cheese.",
+            "category": "Quick Bites",
+            "price": 129,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-chaipoint-samosa",
+            "name": "Punjabi Samosa",
+            "description": "Crisp pastry filled with spiced potato and peas.",
+            "category": "Quick Bites",
+            "price": 69,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-chaipoint-chicken-puff",
+            "name": "Chicken Pepper Puff",
+            "description": "Flaky pastry with peppery chicken filling.",
+            "category": "Quick Bites",
+            "price": 109,
+            "isVeg": false,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-chaipoint-cold-coffee",
+            "name": "Classic Cold Coffee",
+            "description": "Chilled coffee blended with milk and cocoa.",
+            "category": "Beverages",
+            "price": 119,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-chaipoint-extra-9",
+            "name": "Aloo Samosa Chaat",
+            "description": "Samosas topped with yoghurt, chutneys and sev.",
+            "category": "Quick Bites",
+            "price": 119,
+            "isVeg": true,
+            "bestseller": false
+          }
+        ]
+      },
+      "hasOffer": true,
+      "isNew": true,
+      "launchedLabel": "NEW",
+      "introOffer": "Welcome offer for new campus kitchen"
+    },
+    {
+      "restaurantId": "sim-kalingakitchen",
+      "name": "Kalinga Kitchen (Odisha Special)",
+      "availabilityStatus": "OPEN",
+      "rating": 4.1,
+      "reviews": 760,
+      "deliveryTime": 34,
+      "priceForTwo": 560,
+      "cuisines": [
+        "Odia",
+        "Thalis",
+        "Regional"
+      ],
+      "area": "Whitefield",
+      "offer": "₹100 OFF above ₹499",
+      "offerTag": "₹100 OFF",
+      "image": "https://images.unsplash.com/photo-1601050690117-94f5f6fa8bd7?auto=format&fit=crop&w=900&q=85",
+      "menu": {
+        "items": [
+          {
+            "menu_item_id": "sim-kalingakitchen-odia-thali",
+            "name": "Odia Veg Thali",
+            "description": "Rice, dalma, saga bhaja, tarkari and khatta.",
+            "category": "Thalis",
+            "price": 249,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-kalingakitchen-chicken-thali",
+            "name": "Kalinga Chicken Thali",
+            "description": "Rice, chicken curry, dal and seasonal sides.",
+            "category": "Thalis",
+            "price": 299,
+            "isVeg": false,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-kalingakitchen-pakhala",
+            "name": "Pakhala Bhata",
+            "description": "Fermented rice with fried vegetables and badi.",
+            "category": "Regional Specials",
+            "price": 179,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-kalingakitchen-dalma",
+            "name": "Traditional Dalma",
+            "description": "Lentils cooked with vegetables and raw papaya.",
+            "category": "Mains",
+            "price": 169,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-kalingakitchen-machha-besara",
+            "name": "Machha Besara",
+            "description": "Fish in mustard and poppy seed gravy.",
+            "category": "Mains",
+            "price": 279,
+            "isVeg": false,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-kalingakitchen-bara-ghuguni",
+            "name": "Bara Ghuguni",
+            "description": "Lentil fritters with spiced yellow pea curry.",
+            "category": "Starters",
+            "price": 129,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-kalingakitchen-khaja",
+            "name": "Khaja",
+            "description": "Layered crisp sweet with sugar glaze.",
+            "category": "Desserts",
+            "price": 89,
+            "isVeg": true,
+            "bestseller": false
+          },
+          {
+            "menu_item_id": "sim-kalingakitchen-chhena-poda",
+            "name": "Chhena Poda",
+            "description": "Caramelised cottage cheese dessert with cardamom.",
+            "category": "Desserts",
+            "price": 149,
+            "isVeg": true,
+            "bestseller": true
+          },
+          {
+            "menu_item_id": "sim-kalingakitchen-extra-9",
+            "name": "Chhena Jhili",
+            "description": "Soft chhena dumplings in light sugar syrup.",
+            "category": "Desserts",
+            "price": 129,
+            "isVeg": true,
+            "bestseller": false
+          }
+        ]
+      },
+      "hasOffer": true,
+      "isNew": true,
+      "launchedLabel": "NEW",
+      "introOffer": "Welcome offer for new campus kitchen"
     }
   ],
   "instamartProducts": [
-    { "spinId": "spin-maggi-4", "skuId": "sku-maggi-4", "name": "Maggi 2-Minute Noodles 4-Pack", "category": "Instant Meals", "price": 56, "weight": "280 g", "isVeg": true, "inStock": true },
-    { "spinId": "spin-yippee", "skuId": "sku-yippee", "name": "Sunfeast Yippee Noodles", "category": "Instant Meals", "price": 32, "weight": "240 g", "isVeg": true, "inStock": true },
-    { "spinId": "spin-poha", "skuId": "sku-poha", "name": "MTR Instant Poha Cup", "category": "Instant Meals", "price": 49, "weight": "80 g", "isVeg": true, "inStock": true },
-    { "spinId": "spin-sleepy-owl", "skuId": "sku-sleepy-owl", "name": "Sleepy Owl Cold Brew Can", "category": "Coffee & Energy", "price": 85, "weight": "250 ml", "isVeg": true, "inStock": true },
-    { "spinId": "spin-redbull", "skuId": "sku-redbull", "name": "Red Bull Energy Drink", "category": "Coffee & Energy", "price": 125, "weight": "250 ml", "isVeg": true, "inStock": true },
-    { "spinId": "spin-sting", "skuId": "sku-sting", "name": "Sting Energy Drink", "category": "Coffee & Energy", "price": 50, "weight": "250 ml", "isVeg": true, "inStock": true },
-    { "spinId": "spin-coffee", "skuId": "sku-coffee", "name": "Bru Instant Coffee Sachets", "category": "Coffee & Energy", "price": 69, "weight": "10 sachets", "isVeg": true, "inStock": true },
-    { "spinId": "spin-bread", "skuId": "sku-bread", "name": "Britannia Whole Wheat Bread", "category": "Bakery & Dairy", "price": 45, "weight": "400 g", "isVeg": true, "inStock": true },
-    { "spinId": "spin-milk", "skuId": "sku-milk", "name": "Amul Taaza Milk 500ml", "category": "Bakery & Dairy", "price": 30, "weight": "500 ml", "isVeg": true, "inStock": true },
-    { "spinId": "spin-cheese", "skuId": "sku-cheese", "name": "Amul Cheese Singles", "category": "Bakery & Dairy", "price": 115, "weight": "200 g", "isVeg": true, "inStock": true },
-    { "spinId": "spin-eggs-6", "skuId": "sku-eggs-6", "name": "Farm Fresh Eggs 6-Pack", "category": "Bakery & Dairy", "price": 54, "weight": "6 pieces", "isVeg": false, "inStock": true },
-    { "spinId": "spin-yoga-bar", "skuId": "sku-yoga-bar", "name": "Yoga Bar Protein Energy Bar", "category": "Midnight Snacks", "price": 45, "weight": "50 g", "isVeg": true, "inStock": true },
-    { "spinId": "spin-lays", "skuId": "sku-lays", "name": "Lay's Classic Salted", "category": "Midnight Snacks", "price": 20, "weight": "50 g", "isVeg": true, "inStock": true },
-    { "spinId": "spin-popcorn", "skuId": "sku-popcorn", "name": "Act II Instant Popcorn", "category": "Midnight Snacks", "price": 35, "weight": "70 g", "isVeg": true, "inStock": true }
+    {
+      "spinId": "spin-maggi-4",
+      "skuId": "sku-maggi-4",
+      "name": "Maggi 2-Minute Noodles 4-Pack",
+      "category": "Instant Meals",
+      "price": 56,
+      "weight": "280 g",
+      "isVeg": true,
+      "inStock": true,
+      "imageUrl": "https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=900&q=85"
+    },
+    {
+      "spinId": "spin-yippee",
+      "skuId": "sku-yippee",
+      "name": "Sunfeast Yippee Noodles",
+      "category": "Instant Meals",
+      "price": 32,
+      "weight": "240 g",
+      "isVeg": true,
+      "inStock": true,
+      "imageUrl": "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=85"
+    },
+    {
+      "spinId": "spin-poha",
+      "skuId": "sku-poha",
+      "name": "MTR Instant Poha Cup",
+      "category": "Instant Meals",
+      "price": 49,
+      "weight": "80 g",
+      "isVeg": true,
+      "inStock": true,
+      "imageUrl": "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=85"
+    },
+    {
+      "spinId": "spin-sleepy-owl",
+      "skuId": "sku-sleepy-owl",
+      "name": "Sleepy Owl Cold Brew Can",
+      "category": "Cold Drinks & Coffee",
+      "price": 85,
+      "weight": "250 ml",
+      "isVeg": true,
+      "inStock": true,
+      "imageUrl": "https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=900&q=85"
+    },
+    {
+      "spinId": "spin-redbull",
+      "skuId": "sku-redbull",
+      "name": "Red Bull Energy Drink",
+      "category": "Cold Drinks & Coffee",
+      "price": 125,
+      "weight": "250 ml",
+      "isVeg": true,
+      "inStock": true,
+      "imageUrl": "https://images.unsplash.com/photo-1622543925917-763c34d1a6e0?auto=format&fit=crop&w=900&q=85"
+    },
+    {
+      "spinId": "spin-sting",
+      "skuId": "sku-sting",
+      "name": "Sting Energy Drink",
+      "category": "Cold Drinks & Coffee",
+      "price": 50,
+      "weight": "250 ml",
+      "isVeg": true,
+      "inStock": true,
+      "imageUrl": "https://images.unsplash.com/photo-1624517452488-04869289c4ca?auto=format&fit=crop&w=900&q=85"
+    },
+    {
+      "spinId": "spin-coffee",
+      "skuId": "sku-coffee",
+      "name": "Bru Instant Coffee Sachets",
+      "category": "Cold Drinks & Coffee",
+      "price": 69,
+      "weight": "10 sachets",
+      "isVeg": true,
+      "inStock": true,
+      "imageUrl": "https://images.unsplash.com/photo-1512568400610-62da28bc8a13?auto=format&fit=crop&w=900&q=85"
+    },
+    {
+      "spinId": "spin-bread",
+      "skuId": "sku-bread",
+      "name": "Britannia Whole Wheat Bread",
+      "category": "Dairy & Bakery",
+      "price": 45,
+      "weight": "400 g",
+      "isVeg": true,
+      "inStock": true,
+      "imageUrl": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=85"
+    },
+    {
+      "spinId": "spin-milk",
+      "skuId": "sku-milk",
+      "name": "Amul Taaza Milk 500ml",
+      "category": "Dairy & Bakery",
+      "price": 30,
+      "weight": "500 ml",
+      "isVeg": true,
+      "inStock": true,
+      "imageUrl": "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=900&q=85"
+    },
+    {
+      "spinId": "spin-cheese",
+      "skuId": "sku-cheese",
+      "name": "Amul Cheese Singles",
+      "category": "Dairy & Bakery",
+      "price": 115,
+      "weight": "200 g",
+      "isVeg": true,
+      "inStock": true,
+      "imageUrl": "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=900&q=85"
+    },
+    {
+      "spinId": "spin-eggs-6",
+      "skuId": "sku-eggs-6",
+      "name": "Farm Fresh Eggs 6-Pack",
+      "category": "Dairy & Bakery",
+      "price": 54,
+      "weight": "6 pieces",
+      "isVeg": false,
+      "inStock": true,
+      "imageUrl": "https://images.unsplash.com/photo-1506976785307-8732e854ad03?auto=format&fit=crop&w=900&q=85"
+    },
+    {
+      "spinId": "spin-yoga-bar",
+      "skuId": "sku-yoga-bar",
+      "name": "Yoga Bar Protein Energy Bar",
+      "category": "Late-Night Essentials",
+      "price": 45,
+      "weight": "50 g",
+      "isVeg": true,
+      "inStock": true,
+      "imageUrl": "https://images.unsplash.com/photo-1622484212850-eb596d769edc?auto=format&fit=crop&w=900&q=85"
+    },
+    {
+      "spinId": "spin-lays",
+      "skuId": "sku-lays",
+      "name": "Lay's Classic Salted",
+      "category": "Late-Night Essentials",
+      "price": 20,
+      "weight": "50 g",
+      "isVeg": true,
+      "inStock": true,
+      "imageUrl": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=900&q=85"
+    },
+    {
+      "spinId": "spin-popcorn",
+      "skuId": "sku-popcorn",
+      "name": "Act II Instant Popcorn",
+      "category": "Late-Night Essentials",
+      "price": 35,
+      "weight": "70 g",
+      "isVeg": true,
+      "inStock": true,
+      "imageUrl": "https://images.unsplash.com/photo-1585647347384-2593bc35786b?auto=format&fit=crop&w=900&q=85"
+    },
+    {
+      "spinId": "spin-biscuits",
+      "skuId": "sku-biscuits",
+      "name": "Parle-G Biscuits Family Pack",
+      "category": "Snacks & Munchies",
+      "price": 40,
+      "weight": "800 g",
+      "isVeg": true,
+      "inStock": true,
+      "imageUrl": "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=900&q=85"
+    },
+    {
+      "spinId": "spin-coconut-water",
+      "skuId": "sku-coconut-water",
+      "name": "Paper Boat Coconut Water",
+      "category": "Cold Drinks & Coffee",
+      "price": 60,
+      "weight": "200 ml",
+      "isVeg": true,
+      "inStock": true,
+      "imageUrl": "https://images.unsplash.com/photo-1525385133512-2f3bdd039054?auto=format&fit=crop&w=900&q=85"
+    }
   ],
   "dineoutDeals": [
     {
@@ -245,7 +1466,17 @@
       "rating": 4.5,
       "studentDeal": "25% off the group bill for 4+ students",
       "groupSize": "4–8 students",
-      "availableSlots": ["18:30", "20:00", "21:30"]
+      "availableSlots": [
+        "18:30",
+        "20:00",
+        "21:30"
+      ],
+      "venueId": "dineout-social-koramangala",
+      "location": "Social, 80 Feet Road, Koramangala",
+      "offer": "25% off the group bill for 4+ students",
+      "avgCostForTwo": 800,
+      "imageUrl": "https://images.unsplash.com/photo-1515003197210-e0cd71810b5f?auto=format&fit=crop&w=1200&q=88",
+      "hasOffer": true
     },
     {
       "dealId": "dineout-toit-indiranagar",
@@ -257,7 +1488,17 @@
       "rating": 4.6,
       "studentDeal": "Complimentary fries with a 6-person table booking",
       "groupSize": "4–10 students",
-      "availableSlots": ["19:00", "20:30", "22:00"]
+      "availableSlots": [
+        "19:00",
+        "20:30",
+        "22:00"
+      ],
+      "venueId": "dineout-toit-indiranagar",
+      "location": "Toit, 100 Feet Road, Indiranagar",
+      "offer": "Complimentary fries with a 6-person table booking",
+      "avgCostForTwo": 800,
+      "imageUrl": "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1200&q=88",
+      "hasOffer": true
     },
     {
       "dealId": "dineout-third-wave-hsr",
@@ -269,7 +1510,70 @@
       "rating": 4.4,
       "studentDeal": "Flat ₹150 off a group bill above ₹799",
       "groupSize": "2–6 students",
-      "availableSlots": ["16:00", "18:00", "20:00"]
+      "availableSlots": [
+        "16:00",
+        "18:00",
+        "20:00"
+      ],
+      "venueId": "dineout-third-wave-hsr",
+      "location": "Third Wave Coffee, 27th Main, HSR Layout",
+      "offer": "Flat ₹150 off a group bill above ₹799",
+      "avgCostForTwo": 800,
+      "imageUrl": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=88",
+      "hasOffer": true
+    },
+    {
+      "dealId": "dineout-barbeque-nation-koramangala",
+      "venueId": "venue-barbeque-nation-koramangala",
+      "restaurantId": "dineout-barbeque-nation-koramangala",
+      "name": "Barbeque Nation · Campus Grill Table",
+      "venue": "Barbeque Nation, Koramangala",
+      "area": "Koramangala",
+      "location": "80 Feet Road, Koramangala",
+      "cuisine": "North Indian · Grill",
+      "rating": 4.4,
+      "offer": "15% off for student groups of 4+",
+      "studentDeal": "15% off for student groups of 4+",
+      "groupSize": "4–10 students",
+      "avgCostForTwo": 1400,
+      "availableSlots": [
+        "18:00",
+        "19:30",
+        "21:00"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=1200&q=88",
+      "hasOffer": true
+    },
+    {
+      "dealId": "dineout-truffles-indiranagar",
+      "venueId": "venue-truffles-indiranagar",
+      "restaurantId": "dineout-truffles-indiranagar",
+      "name": "Truffles · Campus Burger Table",
+      "venue": "Truffles, Indiranagar",
+      "area": "Indiranagar",
+      "location": "12th Main, Indiranagar",
+      "cuisine": "Burgers · Continental",
+      "rating": 4.3,
+      "offer": "Complimentary dessert on tables of 4+",
+      "studentDeal": "Complimentary dessert on tables of 4+",
+      "groupSize": "2–8 students",
+      "avgCostForTwo": 900,
+      "availableSlots": [
+        "17:30",
+        "19:00",
+        "20:30"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?auto=format&fit=crop&w=1200&q=88",
+      "hasOffer": true
+    }
+  ],
+  "scenes": [
+    {
+      "sceneId": "scene-campus-study-night",
+      "name": "Campus Study Night",
+      "area": "Hostel Block B",
+      "category": "student-life",
+      "description": "Late-night food and essentials for a focused study session."
     }
   ],
   "hostelPoolState": {

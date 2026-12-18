@@ -3,6 +3,8 @@ import Header from './components/Header'
 import Toast from './components/Toast'
 import Home from './pages/Home'
 import Restaurants from './pages/Restaurants'
+import Instamart from './pages/Instamart'
+import Dineout from './pages/Dineout'
 import RestaurantDetails from './pages/RestaurantDetails'
 import SearchResults from './pages/SearchResults'
 import Cart from './pages/Cart'
@@ -27,6 +29,8 @@ export default function App() {
     <main><Routes>
       <Route path="/" element={<Home />} />
       <Route path="/restaurants" element={<Restaurants />} />
+      <Route path="/instamart" element={<Instamart />} />
+      <Route path="/dineout" element={<Dineout />} />
       <Route path="/restaurant/:id" element={<RestaurantDetails />} />
       <Route path="/search" element={<SearchResults />} />
       <Route path="/cart" element={<Cart />} />

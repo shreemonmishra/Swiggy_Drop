@@ -7,7 +7,8 @@ import {
   joinFlexDrop,
   normalizeScheduledSlot,
   scheduledSlotLabel,
-  createSecurityCustody
+  createSecurityCustody,
+  registerRelayOrder
 } from '../lib/pool-relay-engine.js'
 
 const router = Router()
@@ -30,8 +31,8 @@ async function configureFromFixtures(req) {
   const fixturePool = fixtures.hostelPoolState || {}
   const requested = req.body?.hasOpenPool
   const hasOpenPool = requested === undefined ? fixturePool.hasOpenPool !== false : String(requested) === 'true'
-  configureHostelPoolState({ ...fixturePool, hasOpenPool })
-  return getHostelPoolState()
+  configureHostelPoolState(fixturePool)
+  return { ...getHostelPoolState(), ...fixturePool, hasOpenPool }
 }
 
 router.post('/', async (req, res, next) => {
@@ -50,7 +51,8 @@ router.post('/', async (req, res, next) => {
       addressId: address.addressId,
       gateLabel: pool.gateName || address.label,
       hostelBlock: pool.hostelBlock,
-      capacity: pool.targetCapacity
+      capacity: pool.targetCapacity,
+      hasOpenPool: pool.hasOpenPool
     })
     const hasOpenPool = livePool.hasOpenPool === true && livePool.canJoinOrAdd !== false
     const deliveryMode = hasOpenPool ? 'POOL_RELAY' : 'SECURITY_GUARD'
@@ -83,7 +85,16 @@ router.post('/', async (req, res, next) => {
       liveOrderPlaced = !placed.degraded
       if (placed.trace) traces.push(placed.trace)
     }
-    const orderReference = order?.orderReference || `SIM-CAMPUS-${Date.now().toString().slice(-8)}`
+    const orderReference = order?.orderReference || `SIM-CAMPUS-${Date.now().toString().slice(-8)}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`
+    const registeredRelayOrder = hasOpenPool ? registerRelayOrder({
+      orderId: orderReference,
+      orderReference,
+      restaurantName: req.body.restaurantName || 'Campus kitchen',
+      itemsSummary: items.map((item) => `${item.quantity}× ${item.name}`).join(' · '),
+      recipientName: req.body.recipientName || 'You',
+      roomNumber: req.body.roomNumber || 'Hostel Block B room',
+      block: pool.hostelBlock
+    }) : null
     const joinedPool = hasOpenPool
       ? joinFlexDrop({
           addressId: address.addressId,
@@ -93,7 +104,8 @@ router.post('/', async (req, res, next) => {
           displayName: req.body.displayName || req.user?.name || req.body.recipientName || 'Campus group',
           people: req.body.people || 1,
           orderId: orderReference,
-          capacity: pool.targetCapacity
+          capacity: pool.targetCapacity,
+          hasOpenPool: pool.hasOpenPool
         })
       : null
     const securityCustody = hasOpenPool ? null : createSecurityCustody({
@@ -109,6 +121,8 @@ router.post('/', async (req, res, next) => {
     const poolReceipt = joinedPool || livePool
     res.json({
       confirmationReceipt: {
+        id: orderReference,
+        orderReference,
         confirmation: CONFIRM_LITERAL,
         confirmedAt: new Date().toISOString(),
         addressId: address.addressId,
@@ -127,6 +141,7 @@ router.post('/', async (req, res, next) => {
       },
       cart: cart.data,
       order,
+      relayOrder: registeredRelayOrder,
       eta: 5,
       liveOrderPlaced,
       deliveryMode,

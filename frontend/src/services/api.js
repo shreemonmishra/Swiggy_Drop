@@ -22,6 +22,8 @@ export const api = {
   register: (body) => request('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
   me: () => request('/auth/me'),
   createOrder: (body) => request('/orders', { method: 'POST', body: JSON.stringify(body) }),
+  riderHandover: (id, body) => request(`/orders/${encodeURIComponent(id)}/rider-handover`, { method: 'POST', body: JSON.stringify(body) }),
+  completePoolHandoff: (id, body) => request(`/orders/${encodeURIComponent(id)}/pool-handoff/complete`, { method: 'POST', body: JSON.stringify(body) }),
   getOrders: () => request('/orders'),
   getCoupons: () => request('/coupons'),
   validateCoupon: (body) => request('/coupons/validate', { method: 'POST', body: JSON.stringify(body) }),
@@ -36,6 +38,8 @@ export const api = {
   relayAction: (body) => request('/relay', { method: 'POST', body: JSON.stringify(body) }),
   verifyNeighborPoolOrder: (body) => request('/relay', { method: 'POST', body: JSON.stringify({ ...body, action: 'VERIFY_NEIGHBOR_OTP' }) }),
   getDineout: (params = '') => request(`/dineout${params}`),
+  bookDineout: (body) => request('/dineout/reservations', { method: 'POST', body: JSON.stringify(body) }),
+  getInstamart: (params = '') => request(`/instamart${params}`),
   examSurvival: (body) => request('/exam-survival', { method: 'POST', body: JSON.stringify(body) }),
   generateAiCombo: (body) => request('/ai-combo/generate', { method: 'POST', body: JSON.stringify(body) })
 }

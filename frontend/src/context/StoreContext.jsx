@@ -233,6 +233,7 @@ export function StoreProvider({ children }) {
   const [swiggyCashBalance, setSwiggyCashBalance] = useState(() => Number(localStorage.getItem('crumbly_swiggy_cash') || 0))
   const [availablePools, setAvailablePools] = useState(DEFAULT_POOLS)
   const [selectedPoolOption, setSelectedPoolOption] = useState({ mode: 'join', poolId: 'POOL-GATE2-B', label: 'Main Gate #2 · Hostel Block B' })
+  const [guardCustodyRouting, setGuardCustodyRouting] = useState(false)
   const { recordTelemetry } = useOpsTelemetry()
 
   useEffect(() => {
@@ -294,7 +295,7 @@ export function StoreProvider({ children }) {
         const now = Date.now()
         let changed = false
         const next = current.map((order) => {
-          if (!order.flexDropPool?.isPooled || order.status === 'DELIVERED' || order.status === 'AT_GATE_WITH_SECURITY_GUARD' || order.status === 'SECURITY_GUARD_CUSTODY' || order.status === 'COLLECTED') return order
+          if (!order.flexDropPool?.isPooled || order.status === 'DELIVERED' || order.status === 'AT_GATE_WITH_SECURITY_GUARD' || order.status === 'SECURITY_GUARD_CUSTODY' || order.status === 'COLLECTED_FROM_GUARD' || order.status === 'COLLECTED') return order
           const closesAt = Number(order.flexDropPool.poolClosesAt)
           const nextStatus = now >= closesAt + 20 * 60 * 1000 ? 'DELIVERED' : now >= closesAt + 5 * 60 * 1000 ? 'POOL_AT_GATE' : now >= closesAt ? 'POOL_DISPATCHED' : 'POOL_OPEN_EDITABLE'
           if (nextStatus !== order.status) {
@@ -314,7 +315,7 @@ export function StoreProvider({ children }) {
   const closeOrdersDrawer = () => setOrdersOpen(false)
   const cartRestaurant = cart[0]?.restaurantId ? restaurants.find((r) => r.id === cart[0].restaurantId || r.restaurantId === cart[0].restaurantId) : null
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
-  const hasOpenPool = flexDrop?.hasOpenPool === true
+  const hasOpenPool = !guardCustodyRouting && flexDrop?.hasOpenPool === true
   const deliveryFee = subtotal === 0 || hasOpenPool || flexDropJoined || subtotal > 599 ? 0 : 35
   const packagingCharge = subtotal === 0 ? 0 : 15
   const platformFee = subtotal === 0 ? 0 : 6
@@ -330,15 +331,18 @@ export function StoreProvider({ children }) {
       notify('Please sign in to add items to your cart', 'error')
       return
     }
-    if (cart.length && cart[0].restaurantId !== restaurant.id) {
+    const normalizedFood = { ...food, id: food.id || food.menu_item_id || food.skuId }
+    const restaurantId = restaurant.id || restaurant.restaurantId
+    if (!normalizedFood.id || !restaurantId) return
+    if (cart.length && cart[0].restaurantId !== restaurantId) {
       if (!window.confirm('Your cart has items from another restaurant. Clear it and add this item?')) return
       setCart([])
     }
     setCart((current) => {
-      const existing = current.find((item) => item.id === food.id)
-      return existing ? current.map((item) => item.id === food.id ? { ...item, quantity: item.quantity + 1 } : item) : [...current, { ...food, quantity: 1, restaurantId: restaurant.id, restaurantName: restaurant.name }]
+      const existing = current.find((item) => item.id === normalizedFood.id)
+      return existing ? current.map((item) => item.id === normalizedFood.id ? { ...item, quantity: item.quantity + 1 } : item) : [...current, { ...normalizedFood, quantity: 1, restaurantId, restaurantName: restaurant.name }]
     })
-    notify(`${food.name} added to your cart`)
+    notify(`${normalizedFood.name} added to your cart`)
   }
   const addPlanToCart = (plan) => {
     if (!plan?.items?.length) return
@@ -618,15 +622,27 @@ export function StoreProvider({ children }) {
     }
   }
   const refreshFlexDrop = async (query = '') => {
-    const data = await api.getPool(query)
+    const effectiveQuery = query || (guardCustodyRouting ? '?hasOpenPool=false' : '')
+    const data = await api.getPool(effectiveQuery)
     recordTelemetry(data)
     setFlexDrop({ ...(data.pool || data.hostelPoolState), loadedAt: Date.now() })
     setCampusAddress({ addressId: data.addressId, label: data.addressLabel, degraded: data.degraded })
     if (Array.isArray(data.pools) && data.pools.length) setAvailablePools(data.pools)
     return data
   }
+  const setDeliveryRouting = async (useGuardCustody) => {
+    const nextGuardMode = Boolean(useGuardCustody)
+    setGuardCustodyRouting(nextGuardMode)
+    try {
+      return await refreshFlexDrop(nextGuardMode ? '?hasOpenPool=false' : '?hasOpenPool=true')
+    } catch (error) {
+      notify('Could not refresh campus delivery routing', 'error')
+      throw error
+    }
+  }
   const joinFlexDropPool = async (people = 1) => {
-    const data = await api.joinPool({ participantId: user?.id || 'guest-campus', displayName: user?.name || 'Campus group', people })
+    setGuardCustodyRouting(false)
+    const data = await api.joinPool({ participantId: user?.id || 'guest-campus', displayName: user?.name || 'Campus group', people, hasOpenPool: true })
     recordTelemetry(data)
     setFlexDrop({ ...data.pool, loadedAt: Date.now() })
     setFlexDropJoined(true)
@@ -638,7 +654,7 @@ export function StoreProvider({ children }) {
   const verifySecurityCollection = async (orderId, collectionOtp) => {
     const data = await api.relayAction({ action: 'VERIFY_SECURITY_COLLECTION', orderId, collectionOtp, hasOpenPool: false })
     const collected = data.order || data.custodyOrders?.find((item) => item.orderId === orderId)
-    if (collected) setOrders((current) => current.map((order) => order.id === orderId || order.securityCustody?.orderId === orderId ? { ...order, status: 'COLLECTED', securityCustody: { ...order.securityCustody, ...collected, status: 'COLLECTED', collectionVerified: true } } : order))
+    if (collected) setOrders((current) => current.map((order) => order.id === orderId || order.securityCustody?.orderId === orderId ? { ...order, status: 'COLLECTED_FROM_GUARD', securityCustody: { ...order.securityCustody, ...collected, status: 'COLLECTED_FROM_GUARD', collectionVerified: true } } : order))
     notify('Order collected from Main Gate security')
     return data
   }
@@ -724,7 +740,7 @@ export function StoreProvider({ children }) {
     }
   }
 
-  const value = useMemo(() => ({ restaurants, cart, location, setLocation, user, signIn, signOut, orders, ordersOpen, openOrdersDrawer, closeOrdersDrawer, toast, notify, addToCart, addPlanToCart, addExamBundleToCart, addComboToCart, addItemsToOrder, verifySecurityCollection, verifyNeighborPoolOrder, updateQuantity, clearCart, cartRestaurant, subtotal, packagingCharge, deliveryFee, platformFee, taxes, total, campusCreditDiscount, payableTotal, messSkipState, swiggyCashBalance, claimPoolReward, availablePools, selectedPoolOption, selectPoolOption, claimPoolAsPicker, toggleMessSkip, addSplitTab, settleSplitTab, applyCampusCreditsToCart, placeOrder, campusAddress, groupPlan, groupPlanLoading, loadGroupPlan, flexDrop, hasOpenPool, flexDropJoined, refreshFlexDrop, joinFlexDropPool }), [restaurants, cart, location, user, orders, ordersOpen, toast, cartRestaurant, subtotal, packagingCharge, deliveryFee, platformFee, taxes, total, campusCreditDiscount, payableTotal, messSkipState, swiggyCashBalance, availablePools, selectedPoolOption, campusAddress, groupPlan, groupPlanLoading, flexDrop, hasOpenPool, flexDropJoined, recordTelemetry])
+  const value = useMemo(() => ({ restaurants, cart, location, setLocation, user, signIn, signOut, orders, ordersOpen, openOrdersDrawer, closeOrdersDrawer, toast, notify, addToCart, addPlanToCart, addExamBundleToCart, addComboToCart, addItemsToOrder, verifySecurityCollection, verifyNeighborPoolOrder, updateQuantity, clearCart, cartRestaurant, subtotal, packagingCharge, deliveryFee, platformFee, taxes, total, campusCreditDiscount, payableTotal, messSkipState, swiggyCashBalance, claimPoolReward, availablePools, selectedPoolOption, selectPoolOption, claimPoolAsPicker, toggleMessSkip, addSplitTab, settleSplitTab, applyCampusCreditsToCart, placeOrder, campusAddress, groupPlan, groupPlanLoading, loadGroupPlan, flexDrop, hasOpenPool, guardCustodyRouting, setDeliveryRouting, flexDropJoined, refreshFlexDrop, joinFlexDropPool }), [restaurants, cart, location, user, orders, ordersOpen, toast, cartRestaurant, subtotal, packagingCharge, deliveryFee, platformFee, taxes, total, campusCreditDiscount, payableTotal, messSkipState, swiggyCashBalance, availablePools, selectedPoolOption, campusAddress, groupPlan, groupPlanLoading, flexDrop, hasOpenPool, guardCustodyRouting, flexDropJoined, recordTelemetry])
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }
 

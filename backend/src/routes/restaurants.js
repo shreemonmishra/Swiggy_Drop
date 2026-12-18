@@ -44,7 +44,27 @@ async function campusRestaurants(req, res, next) {
 }
 
 router.get('/campus', campusRestaurants)
-router.get('/', (req, res, next) => { if (req.query.campus === 'true') return campusRestaurants(req, res, next); let result = restaurants.map((r) => ({ ...r, menu: r.menu.filter((f) => f.available !== false) })); const { q, rating, veg, fast, offers, sort } = req.query; if (q) { const needle = q.toLowerCase(); result = result.filter((r) => r.name.toLowerCase().includes(needle) || r.cuisines.some((c) => c.toLowerCase().includes(needle)) || r.menu.some((f) => f.name.toLowerCase().includes(needle))) }; if (rating === '4') result = result.filter((r) => r.rating >= 4); if (veg === 'true') result = result.filter((r) => r.veg); if (fast === 'true') result = result.filter((r) => r.deliveryTime <= 25); if (offers === 'true') result = result.filter((r) => r.offer); if (sort === 'rating') result.sort((a, b) => b.rating - a.rating); if (sort === 'delivery') result.sort((a, b) => a.deliveryTime - b.deliveryTime); if (sort === 'cost') result.sort((a, b) => a.priceForTwo - b.priceForTwo); res.json({ restaurants: result, total: result.length }) })
+router.get('/', (req, res, next) => {
+  if (req.query.campus === 'true') return campusRestaurants(req, res, next)
+  let result = restaurants.map((restaurant) => ({ ...restaurant, menu: restaurant.menu.filter((food) => food.available !== false) }))
+  const { q, rating, veg, fast, offers, sort, discovery } = req.query
+  if (q) {
+    const needle = q.toLowerCase()
+    result = result.filter((restaurant) => restaurant.name.toLowerCase().includes(needle) || restaurant.cuisines.some((cuisine) => cuisine.toLowerCase().includes(needle)) || restaurant.menu.some((food) => food.name.toLowerCase().includes(needle)))
+  }
+  if (rating === '4') result = result.filter((restaurant) => restaurant.rating >= 4)
+  if (veg === 'true') result = result.filter((restaurant) => restaurant.veg)
+  if (fast === 'true') result = result.filter((restaurant) => restaurant.deliveryTime <= 25)
+  if (offers === 'true' || discovery === 'offers') result = result.filter((restaurant) => restaurant.hasOffer)
+  if (discovery === 'new') result = result.filter((restaurant) => restaurant.isNew)
+  if (discovery === '99') {
+    result = result.map((restaurant) => ({ ...restaurant, menu: restaurant.menu.filter((food) => Number(food.price) <= 99) })).filter((restaurant) => restaurant.menu.length)
+  }
+  if (sort === 'rating' || discovery === 'all' || !discovery) result.sort((a, b) => (b.rating - a.rating) || (b.reviews - a.reviews))
+  if (sort === 'delivery') result.sort((a, b) => a.deliveryTime - b.deliveryTime)
+  if (sort === 'cost') result.sort((a, b) => a.priceForTwo - b.priceForTwo)
+  res.json({ restaurants: result, total: result.length, discovery: discovery || 'all' })
+})
 router.get('/:id', (req, res) => { const restaurant = restaurants.find((r) => r.id === req.params.id); restaurant ? res.json({ restaurant }) : res.status(404).json({ message: 'Restaurant not found' }) })
 router.post('/', requireAuth, requireRole('admin'), (req, res) => { const restaurant = { id: `r-${Date.now()}`, ...req.body, menu: [] }; restaurants.push(restaurant); res.status(201).json({ restaurant }) })
 router.put('/:id', requireAuth, requireRole('admin', 'restaurant'), (req, res) => { const index = restaurants.findIndex((r) => r.id === req.params.id); if (index < 0) return res.status(404).json({ message: 'Restaurant not found' }); restaurants[index] = { ...restaurants[index], ...req.body, id: req.params.id }; res.json({ restaurant: restaurants[index] }) })

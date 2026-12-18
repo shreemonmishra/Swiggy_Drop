@@ -14,17 +14,18 @@ async function livePool(req) {
   const fixtures = await getSimulationFixtures()
   const fixturePool = fixtures.hostelPoolState || {}
   const requested = req.query?.hasOpenPool ?? req.body?.hasOpenPool
-  configureHostelPoolState({
-    ...fixturePool,
-    hasOpenPool: requested === undefined ? fixturePool.hasOpenPool !== false : String(requested) === 'true'
-  })
+  configureHostelPoolState(fixturePool)
   const address = await resolveHostelAddress('food')
-  const hostelPoolState = getHostelPoolState()
+  const hostelPoolState = {
+    ...getHostelPoolState(),
+    hasOpenPool: requested === undefined ? fixturePool.hasOpenPool !== false : String(requested) === 'true'
+  }
   const pool = getFlexDropPool({
     addressId: address.addressId,
     gateLabel: hostelPoolState.gateName || address.label,
     hostelBlock: hostelPoolState.hostelBlock,
-    capacity: hostelPoolState.targetCapacity
+    capacity: hostelPoolState.targetCapacity,
+    hasOpenPool: hostelPoolState.hasOpenPool
   })
   return { fixtures, address, hostelPoolState, pool }
 }
@@ -57,7 +58,8 @@ router.post('/join-or-create', async (req, res, next) => {
       displayName: req.body?.displayName || req.user?.name || 'Campus group',
       people: req.body?.people,
       orderId: req.body?.orderId,
-      capacity: hostelPoolState.targetCapacity
+      capacity: hostelPoolState.targetCapacity,
+      hasOpenPool: hostelPoolState.hasOpenPool
     })
     res.status(req.body?.mode === 'create' ? 201 : 200).json({ ok: true, pool, hostelPoolState, addressId: address.addressId, addressLabel: address.label, deliveryFee: 0, degraded: address.degraded, traces: [address.trace].filter(Boolean) })
   } catch (error) { next(error) }
@@ -65,8 +67,8 @@ router.post('/join-or-create', async (req, res, next) => {
 
 router.post('/:poolId/claim-picker', async (req, res, next) => {
   try {
-    await livePool(req)
-    const pool = claimPoolPicker({ poolId: req.params.poolId, pickerName: req.body?.pickerName || 'You (Primary Picker)' })
+    const { hostelPoolState } = await livePool(req)
+    const pool = claimPoolPicker({ poolId: req.params.poolId, pickerName: req.body?.pickerName || 'You (Primary Picker)', hasOpenPool: hostelPoolState.hasOpenPool })
     if (!pool) return res.status(404).json({ ok: false, message: 'Hostel pool was not found' })
     res.json({ ok: true, pool })
   } catch (error) { next(error) }

@@ -39,7 +39,7 @@ These are demo telemetry KPIs, while route responses also carry trace and unit-e
 
 ## MCP architecture
 
-`backend/src/lib/mcp-client.js` is the single MCP gateway. It supports three Swiggy MCP domains:
+`backend/src/lib/mcp-client.js` is the single MCP gateway. It supports the four Swiggy Builders Club MCP domains:
 
 - **Food MCP:** `https://mcp.swiggy.com/food`
   - restaurant/address resolution, cart updates, food status, and optional COD order placement.
@@ -47,8 +47,10 @@ These are demo telemetry KPIs, while route responses also carry trace and unit-e
   - Exam Night Survival failover when food delivery is unavailable or late.
 - **Dineout MCP:** `https://mcp.swiggy.com/dineout`
   - `search_restaurants_dineout` and `get_available_slots` for campus-area group deals.
+- **Scenes MCP:** `https://mcp.swiggy.com/scenes`
+  - optional/extensible campus scene discovery with an offline fixture fallback.
 
-Without `SWIGGY_AUTH_TOKEN`, calls use deterministic local fixtures and are visibly returned as `degraded: true`. With a valid token, the same client can call the live MCP servers. Live food order placement remains disabled unless `EXECUTE_LIVE_COD_ORDER=true` is explicitly set.
+Without `SWIGGY_AUTH_TOKEN`, calls use deterministic local fixtures and are visibly returned as `degraded: true`. With an authorized credential, the same client calls the live MCP servers from the backend only. HTTP `429` responses are recorded with `Retry-After`, retried once only when the delay is short, and then degraded to fixtures. Parallel menu/status calls are capped at four workers. Live food order placement remains disabled unless `EXECUTE_LIVE_COD_ORDER=true` is explicitly set.
 
 ## Unified Pool & Guard state machine
 
@@ -64,7 +66,7 @@ NO_OPEN_POOL
   └─ SECURITY_GUARD → AT_GATE_WITH_SECURITY_GUARD
        ├─ Main Gate #2 • Rack B-2
        ├─ four-digit collection OTP
-       └─ verified collection → COLLECTED
+       └─ verified collection → COLLECTED_FROM_GUARD
 
 POOLED_RELAY
   └─ eligible student runner
@@ -76,12 +78,29 @@ POOLED_RELAY
 
 Curfew and gate-lockout behavior are intentionally not part of this state machine.
 
+## Discovery catalogue and adjacent services
+
+The landing page and restaurant catalogue expose five distinct discovery paths:
+
+- **All:** the complete rating-sorted restaurant catalogue.
+- **₹99 Store:** individual dishes priced at ₹99 or less, with direct add-to-cart actions.
+- **Large Orders:** bulk catering for 10–50+ people, including trays/buckets, tiered savings, advance event slots, multi-rider dispatch, and a simulated bulk-slot receipt.
+- **New:** the four recently launched restaurants marked with `NEW` and introductory offer metadata.
+- **Offers:** restaurants with active offer metadata and promotional badges.
+
+Large Orders is intentionally separate from **Group Orders**. Group Orders is the 2–6 roommate flow with the existing ₹1,000 single-cart cap and UPI splitting; Large Orders is designed for larger events and does not use that cap.
+
+The catalogue contains 12 restaurants and more than 100 dishes. Instamart has a dedicated product view with category filters, search, direct add-to-cart actions, and image fallbacks. Dineout has a dedicated venue view with image cards, offer metadata, available booking slots, and simulated reservations. Fixture-backed responses remain deterministic when live MCP access is unavailable.
+
 ## Important routes
 
+- `GET /api/restaurants` — complete restaurant catalogue; use `?discovery=all|99|new|offers` for discovery filters.
+- `GET /api/instamart` — grocery products and categories with MCP traces and degraded status.
+- `GET /api/dineout` — Dineout deals, available slots, MCP traces, and degraded status.
+- `POST /api/dineout/reservations` — simulated Dineout reservation confirmation.
 - `GET /api/pool` and `GET /api/pools` — live Hostel Pool state.
 - `POST /api/pool/join-or-create` — join the current pool or create the next pool.
 - `POST /api/pools/:poolId/claim-picker` — claim a pool pickup role.
-- `GET /api/dineout` — Dineout deals, available slots, MCP traces, and degraded status.
 - `GET/POST /api/flexdrop` — compatibility route backed by the unified engine.
 - `GET/POST /api/relay` — runner opportunities, doorstep OTP verification, neighbour reward, and guard collection.
 - `POST /api/confirm` — INV-2-gated all-in campus confirmation.
@@ -114,6 +133,49 @@ Swiggy_Drop/
         ├── services/api.js
         └── styles.css
 ```
+
+## Testing & live-demo checklist
+
+Use this one-page checklist before presenting the prototype:
+
+### Automated gates
+
+- [ ] From the repository root, run `npm test` — all backend campus tests pass.
+- [ ] Run `npm run build` — Vite produces the production bundle without warnings that block the build.
+- [ ] Confirm no `curfew` or `Gate Lockout` references remain in `backend/` or `frontend/`.
+- [ ] Keep `SWIGGY_AUTH_TOKEN` unset for the deterministic demo; Food, Instamart, and Dineout traces should show `degraded: true`.
+
+### First-time user path
+
+- [ ] Open the landing page at desktop and mobile widths; confirm the catalogue loads without console errors or horizontal overflow.
+- [ ] Check **All**, **₹99 Store**, **Large Orders**, **New**, and **Offers**; confirm each tab has distinct content and actions.
+- [ ] Open **Instamart** and **Dineout**; confirm product/venue imagery renders or falls back cleanly when an image fails.
+- [ ] Sign in, open a restaurant, add one dish, and verify the fixed **View Cart & Proceed** bar appears immediately.
+- [ ] Open **Campus Hub** from the navbar and check Group Order & Split, Hostel Pool & Guard Custody, Exam Night Survival, and Dineout Group Deals.
+- [ ] Scroll before opening a campus modal; confirm it is centered in the visible viewport and can be closed with Escape or the close button.
+
+### Flow A — Open 15-minute pool
+
+- [ ] In Cart or Checkout, select **15-min pool · ₹0**, then confirm the live `MM:SS` countdown and participant count.
+- [ ] Place the COD campus order with the explicit confirmation path; open **My Orders** and verify **Pool open** plus **Add more items**.
+- [ ] Open Pool & Gate Custody, use a neighbour opportunity's four-digit OTP, and confirm the runner wallet increases by exactly `₹25` once; repeat the OTP and confirm no second credit.
+
+### Flow B — No pool / guard custody
+
+- [ ] In Cart or Checkout, select **No pool · guard** and verify the `Main Gate #2 • Rack B-2` fallback card.
+- [ ] Place the order; in **My Orders**, verify the four-digit collection OTP and guard custody status.
+- [ ] Enter the OTP through `<OtpPinInput />`; confirm the canonical status becomes `COLLECTED_FROM_GUARD` and a repeat submission is idempotent.
+
+### Flow C — Judge / Ops View
+
+- [ ] Press `Ctrl+J` (or `Cmd+J`) and confirm the bottom-left Judge View pill/drawer does not cover the sticky cart bar.
+- [ ] Click **Simulate Live Campus Rush**; verify Margin Delta, Rider Dwell Saved, AOV Lift, and Food → Instamart → Dineout → Pool → Guard traces populate.
+
+### Final responsive smoke check
+
+- [ ] Check 390px mobile and 1440px desktop viewports.
+- [ ] Verify touch targets remain usable, sheets remain inside `100dvh`, and no page has horizontal scrolling.
+- [ ] Do not enable live COD placement unless the demo explicitly has an authorized MCP token and `EXECUTE_LIVE_COD_ORDER=true`.
 
 ## Install, run, test, and build
 
@@ -159,32 +221,40 @@ npm test
 npm run build
 ```
 
-## Offline degraded mode and live MCP mode
+## Offline degraded mode and live localhost MCP mode
 
-### Offline mode (default)
+The official Builders Club flow supports local prototyping on `localhost`, `127.0.0.1`, or `0.0.0.0`. This repository keeps the credential on the backend; it is never placed in Vite variables, browser storage, API responses, or frontend code.
 
-No token is required. The MCP client uses `backend/data/simulation-fixtures.json`, returns deterministic data, and marks responses with `degraded: true`. This is the recommended mode for local evaluation and UI work.
+### Zero-config demo mode (default)
 
-### Live MCP mode
+No token is required. Start the backend from `backend/` with `npm run dev`. The MCP client uses `backend/data/simulation-fixtures.json`, returns deterministic data, and marks responses with `degraded: true`. This is the recommended mode for local evaluation and UI work.
 
-Set the token in the backend process environment; never hardcode it:
+### Live localhost MCP mode
 
-```bash
-# PowerShell
-$env:SWIGGY_AUTH_TOKEN = "<your-token>"
+1. Obtain an authorized Swiggy Builders Club credential through the developer onboarding process.
+2. Copy `backend/.env.example` to `backend/.env`.
+3. Set the backend-only variables:
 
-# macOS/Linux
-export SWIGGY_AUTH_TOKEN="<your-token>"
+```env
+SWIGGY_AUTH_TOKEN=<your-authorized-credential>
+EXECUTE_LIVE_COD_ORDER=false
 ```
 
-Then start the backend normally. The MCP client sends the token only to the configured Swiggy MCP endpoints. For the intentionally disabled live COD placement path, additionally opt in explicitly:
+4. Start the backend from `backend/` so `dotenv` loads `backend/.env`:
 
 ```bash
-# PowerShell
-$env:EXECUTE_LIVE_COD_ORDER = "true"
+cd backend
+npm run dev
+```
 
-# macOS/Linux
-export EXECUTE_LIVE_COD_ORDER=true
+The MCP client sends the bearer credential only to the configured Swiggy MCP endpoints. It records live/degraded traces without exposing authorization headers. If the gateway returns HTTP `429`, the client honors a short `Retry-After` delay once, records the value in telemetry, and falls back to deterministic fixtures if the retry budget is exhausted.
+
+Production launch approval and OAuth redirect allowlisting are separate from this local backend smoke mode; follow the current Builders Club onboarding requirements before deploying publicly.
+
+Keep live COD placement disabled unless there is explicit authorization:
+
+```env
+EXECUTE_LIVE_COD_ORDER=false
 ```
 
 Do not commit `.env` files, tokens, credentials, or generated build artifacts.

@@ -14,7 +14,7 @@ function formatCountdown(milliseconds) {
 }
 
 export default function CartDrawer({ children }) {
-  const { cart, user, subtotal, packagingCharge, deliveryFee, platformFee, taxes, total, flexDrop, hasOpenPool, joinFlexDropPool, refreshFlexDrop, campusAddress, groupPlan } = useStore()
+  const { cart, user, subtotal, packagingCharge, deliveryFee, platformFee, taxes, total, flexDrop, hasOpenPool, guardCustodyRouting, setDeliveryRouting, joinFlexDropPool, refreshFlexDrop, campusAddress, groupPlan } = useStore()
   const [relayOpen, setRelayOpen] = useState(false)
   useEffect(() => { if (user && cart.length) refreshFlexDrop().catch(() => {}) }, [user, cart.length])
   const [now, setNow] = useState(Date.now())
@@ -48,6 +48,10 @@ export default function CartDrawer({ children }) {
       {children}
       <div className="cart-campus-controls">
         <div className="cart-control-heading"><span><Clock3 size={15} /> Hostel delivery routing</span><small>{campusAddress?.label || 'Hostel Block B · Main Gate #2'}</small></div>
+        <div className="cart-routing-toggle" role="group" aria-label="Choose campus delivery routing">
+          <button type="button" className={hasOpenPool ? 'active' : ''} onClick={() => setDeliveryRouting(false)}><Clock3 size={13} /> 15-min pool</button>
+          <button type="button" className={guardCustodyRouting || !hasOpenPool ? 'active guard' : ''} onClick={() => setDeliveryRouting(true)}><ShieldCheck size={13} /> No pool · guard</button>
+        </div>
         {hasOpenPool ? <div className="cart-pool-live"><div><strong>15-minute Hostel Pool is open</strong><small>{formatCountdown(poolRemaining || flexDrop?.poolRemainingMs)} left · {flexDrop?.participantsCount || 0}/{flexDrop?.targetCapacity || 6} participants · student runner relay</small></div><strong className="green-text">₹0 delivery</strong></div> : <div className="cart-custody-fallback"><ShieldCheck size={17} /><div><strong>Security Guard Custody fallback</strong><small>No pool is open. Your tamper-sealed bag will be placed at {flexDrop?.gateName || 'Main Gate #2 Security Cabin'} · <b>Main Gate #2 • Rack B-2</b> with a four-digit collection OTP.</small></div></div>}
         {(hasOpenPool || headcount > 0) && <div className="cart-split-row"><span><Users size={14} /> Per-person UPI split</span><strong className="tabular-nums">₹{perPerson} × {splitPeople}</strong></div>}
         {!hasOpenPool && flexDrop === null && <button className="button button-outline" onClick={joinPool}>Check for an open pool</button>}
@@ -55,6 +59,6 @@ export default function CartDrawer({ children }) {
       </div>
       <HostelRelayDrawer open={relayOpen} onClose={() => setRelayOpen(false)} />
     </div>
-    <div className="cart-drawer-footer"><Bill subtotal={subtotal} packagingCharge={packagingCharge} deliveryFee={deliveryFee} platformFee={platformFee} taxes={taxes} total={total} /><button className="button button-dark full-width touch-target" onClick={() => navigate('/checkout')}>Confirm &amp; Lock Group Order <ChevronRight size={17} /></button></div>
+    <div className="cart-drawer-footer"><div className="cart-coupon-indicator"><span>🏷️ Have a coupon? Save on this order</span><button type="button" onClick={() => navigate('/checkout')}>Apply Coupon</button></div><Bill subtotal={subtotal} packagingCharge={packagingCharge} deliveryFee={deliveryFee} platformFee={platformFee} taxes={taxes} total={total} /><button className="button button-dark full-width touch-target" onClick={() => navigate('/checkout')}>Confirm &amp; Lock Group Order <ChevronRight size={17} /></button></div>
   </aside>
 }

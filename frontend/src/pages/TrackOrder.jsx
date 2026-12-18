@@ -3,6 +3,7 @@ import { ArrowLeft, Briefcase, Check, Clock3, DoorOpen, LockKeyhole, MapPin, Pho
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { io } from 'socket.io-client'
 import { useStore } from '../context/StoreContext'
+import { api } from '../services/api'
 
 const stages = ['Order placed', 'Restaurant accepted', 'Food preparation', 'Picked up', 'On the way', 'Delivered']
 const RAPID_IST_TICK_MS = 3000
@@ -25,7 +26,7 @@ function getIstNowMs() {
 }
 
 function isDeliveredStatus(status) {
-  return status === 'Delivered' || status === 'DELIVERED' || status === 'COLLECTED'
+  return status === 'Delivered' || status === 'DELIVERED' || status === 'COLLECTED_FROM_GUARD' || status === 'COLLECTED'
 }
 
 export default function TrackOrder() {
@@ -131,13 +132,9 @@ export default function TrackOrder() {
       return
     }
     try {
-      await fetch(`/api/orders/${encodeURIComponent(order.id)}/rider-handover`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ otp })
-      })
+      await api.riderHandover(order.id, { otp })
     } catch {
-      // local fallback
+      // local fallback for the offline demo shell
     }
     const updated = { ...order, status: 'Delivered', eta: 0, riderHandoverVerified: true }
     setLiveOrder(updated)

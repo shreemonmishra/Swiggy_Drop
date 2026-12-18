@@ -10,7 +10,7 @@ function formatCountdown(milliseconds) {
 }
 
 export default function Checkout() {
-  const { cart, user, notify, placeOrder, subtotal, packagingCharge, deliveryFee, platformFee, taxes, total, messSkipState, applyCampusCreditsToCart, campusCreditDiscount, payableTotal, flexDrop, hasOpenPool, refreshFlexDrop } = useStore()
+  const { cart, user, notify, placeOrder, subtotal, packagingCharge, deliveryFee, platformFee, taxes, total, messSkipState, applyCampusCreditsToCart, campusCreditDiscount, payableTotal, flexDrop, hasOpenPool, guardCustodyRouting, setDeliveryRouting, refreshFlexDrop } = useStore()
   const navigate = useNavigate()
   useEffect(() => { refreshFlexDrop().catch(() => {}) }, [])
   const [address, setAddress] = useState('12, 5th Main Road, Indiranagar, Bengaluru')
@@ -49,6 +49,10 @@ export default function Checkout() {
               <h3>Hostel Pool &amp; Guard Custody</h3>
               <p>One live routing decision for every campus order.</p>
             </div>
+          </div>
+          <div className="checkout-routing-toggle" role="group" aria-label="Choose campus delivery routing">
+            <button type="button" className={hasOpenPool ? 'active' : ''} onClick={() => setDeliveryRouting(false)}><Clock3 size={13} /> 15-min pool · ₹0</button>
+            <button type="button" className={guardCustodyRouting || !hasOpenPool ? 'active guard' : ''} onClick={() => setDeliveryRouting(true)}><ShieldCheck size={13} /> No pool · guard</button>
           </div>
           {hasOpenPool ? (
             <div className="checkout-pool-live">

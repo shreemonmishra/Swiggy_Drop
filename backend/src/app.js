@@ -16,6 +16,7 @@ import examSurvivalRoutes from './routes/examSurvival.js'
 import aiComboRoutes from './routes/aiCombo.js'
 import poolRoutes from './routes/pool.js'
 import dineoutRoutes from './routes/dineout.js'
+import instamartRoutes from './routes/instamart.js'
 
 const app = express()
 
@@ -39,6 +40,7 @@ app.use('/api/ai-combo', aiComboRoutes)
 app.use('/api/pool', poolRoutes)
 app.use('/api/pools', poolRoutes)
 app.use('/api/dineout', dineoutRoutes)
+app.use('/api/instamart', instamartRoutes)
 app.use((error, _req, res, _next) => {
   console.error(error)
   res.status(error.status || 500).json({ message: error.message || 'Something went wrong on the server' })

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, CheckCircle2, Coins, LockKeyhole, QrCode, ShieldCheck, Sparkles, Users } from 'lucide-react'
 import { useStore } from '../context/StoreContext'
+import { api } from '../services/api'
 
 const MASTER_OTP = '4829'
 
@@ -100,12 +101,10 @@ export default function PoolOrderHandoff() {
     if (nextVerified['mate-2'] && nextVerified['mate-3'] && !rewardState.claimed) {
       setRewardState((prev) => ({ ...prev, loading: true }))
       try {
-        const res = await fetch(`/api/orders/${encodeURIComponent(id || order?.id || 'pool')}/pool-handoff/complete`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ masterOtp: MASTER_OTP, verifiedMates: poolMates.map((m) => m.orderId) })
+        const data = await api.completePoolHandoff(id || order?.id || 'pool', {
+          masterOtp: MASTER_OTP,
+          verifiedMates: poolMates.map((m) => ({ orderId: m.orderId, recipientPin: m.otp }))
         })
-        const data = await res.json().catch(() => ({}))
         const amt = data.rewardAmount || 25
         claimPoolReward(amt)
         setRewardState({

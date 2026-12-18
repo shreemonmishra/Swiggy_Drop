@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { callFoodMCP, callSwiggyMCP, resolveHostelAddress } from '../lib/mcp-client.js'
+import { callFoodMCP, callSwiggyMCP, mapWithConcurrency, resolveHostelAddress } from '../lib/mcp-client.js'
 import { buildGroupCombos, flattenMenuItems } from '../lib/budget-solver.js'
 
 const router = Router()
@@ -254,10 +254,11 @@ router.post('/generate', async (req, res, next) => {
       : []
     const openRestaurants = rawRestaurants
       .filter((r) => String(r.availabilityStatus || 'OPEN').toUpperCase() === 'OPEN')
-      .slice(0, 6)
+      .slice(0, 5)
 
-    const menuResults = await Promise.all(
-      openRestaurants.map(async (restaurant) => {
+    const menuResults = await mapWithConcurrency(
+      openRestaurants,
+      async (restaurant) => {
         const restaurantId = restaurant.restaurantId || restaurant.id
         const menu = await callFoodMCP('get_restaurant_menu', {
           restaurantId,
@@ -270,8 +271,7 @@ router.post('/generate', async (req, res, next) => {
           menuDegraded: menu.degraded,
           menuTrace: menu.trace
         }
-      })
-    )
+      }, 4)
 
     const imProducts = Array.isArray(imSearch.data?.products) ? imSearch.data.products : []
 

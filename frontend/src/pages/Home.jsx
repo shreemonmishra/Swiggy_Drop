@@ -1,15 +1,13 @@
 import { useMemo, useState } from 'react'
-import { ArrowRight, ChevronRight, Clock3, Flame, GraduationCap, MapPin, MoonStar, PackageCheck, Percent, Search, ShieldCheck, ShoppingBag, Sparkles, Store, Tag, UserRound, Users, Utensils } from 'lucide-react'
+import { ArrowRight, ChevronRight, Flame, MapPin, Percent, Search, ShoppingBag, Sparkles, Store, Tag, UserRound, Users, Utensils } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { categories, offers } from '../data/catalogue'
 import { useStore } from '../context/StoreContext'
 import CategoryStrip from '../components/CategoryStrip'
 import RestaurantCard from '../components/RestaurantCard'
 import GroupOrderModal from '../components/GroupOrderModal'
-import HostelRelayDrawer from '../components/HostelRelayDrawer'
-import ExamSurvivalCard from '../components/ExamSurvivalCard'
-import FlexDropSheet from '../components/FlexDropSheet'
-import ResponsiveSheet from '../components/ui/ResponsiveSheet'
+import LargeOrdersSheet from '../components/LargeOrdersSheet'
+import DiscoveryDishGrid from '../components/DiscoveryDishGrid'
 
 const VERTICAL_TABS = [
   { id: 'food', label: 'Food', icon: Utensils, placeholder: "Try 'Biryani', 'Sweets' or 'Dosa'" },
@@ -26,13 +24,6 @@ const SUB_FILTERS = [
   { id: 'offers', label: 'Offers', icon: Percent }
 ]
 
-const CAMPUS_FEATURES = [
-  { id: 'group', title: 'Group Order & Split', stripTitle: 'AI Group Order', description: 'Pick mixed Veg/Non-Veg combos under budget & split UPI', icon: Users },
-  { id: 'flexdrop', title: 'Hostel FlexDrop', description: 'Pool with your hostel block for ₹0 delivery', icon: PackageCheck },
-  { id: 'relay', title: 'Hostel Relay', stripTitle: 'Hostel Relay ₹50 Bounty', description: 'Deliver 2 neighbor bags from the gate & earn ₹50 credit', icon: ShieldCheck },
-  { id: 'exam', title: 'Exam Night Survival', description: 'Late-night under-₹299 Instamart kits & hostel fallback', icon: MoonStar }
-]
-
 export default function Home() {
   const { restaurants, location, user, cart, openOrdersDrawer } = useStore()
   const [activeVertical, setActiveVertical] = useState('food')
@@ -46,28 +37,29 @@ export default function Home() {
   const cartCount = user ? cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0) : 0
 
   const filteredRestaurants = useMemo(() => {
-    return restaurants.filter((restaurant) => {
+    const result = restaurants.filter((restaurant) => {
       if (vegOnly && !restaurant.veg && !restaurant.menu?.some((item) => item.veg || item.isVeg)) return false
-      if (activeSubFilter === 'store99') {
-        return restaurant.priceForTwo <= 450 || restaurant.menu?.some((item) => Number(item.price) <= 149)
-      }
-      if (activeSubFilter === 'large') {
-        return restaurant.cuisines?.some((c) => /biryani|north indian|chinese|pizza/i.test(c)) || (restaurant.menu?.length || 0) >= 3
-      }
-      if (activeSubFilter === 'new') {
-        return restaurant.tags?.some((tag) => /new/i.test(tag)) || restaurant.rating >= 4.5
-      }
-      if (activeSubFilter === 'offers') {
-        return Boolean(restaurant.offer || restaurant.offerTag)
-      }
+      if (activeSubFilter === 'store99') return restaurant.menu?.some((item) => Number(item.price) <= 99)
+      if (activeSubFilter === 'new') return restaurant.isNew === true
+      if (activeSubFilter === 'offers') return restaurant.hasOffer === true || Boolean(restaurant.offer || restaurant.offerTag)
       return true
     })
+    return [...result].sort((a, b) => (b.rating - a.rating) || ((b.reviews || 0) - (a.reviews || 0)))
   }, [restaurants, vegOnly, activeSubFilter])
+
+  const budgetRestaurants = useMemo(() => filteredRestaurants.map((restaurant) => ({
+    ...restaurant,
+    menu: (restaurant.menu || []).filter((food) => Number(food.price) <= 99)
+  })).filter((restaurant) => restaurant.menu.length), [filteredRestaurants])
 
   const submitHeroSearch = (event) => {
     event.preventDefault()
     if (activeVertical === 'instamart') {
-      setActiveCampusFeature('exam')
+      navigate('/instamart')
+      return
+    }
+    if (activeVertical === 'dineout') {
+      navigate('/dineout')
       return
     }
     if (activeVertical === 'group') {
@@ -81,13 +73,17 @@ export default function Home() {
 
   const handleVerticalSelect = (tabId) => {
     setActiveVertical(tabId)
-    if (tabId === 'instamart') setActiveCampusFeature('exam')
-    else if (tabId === 'group') setActiveCampusFeature('group')
+    if (tabId === 'food') navigate('/restaurants')
+    if (tabId === 'instamart') navigate('/instamart')
+    if (tabId === 'dineout') navigate('/dineout')
+    if (tabId === 'group') setActiveCampusFeature('group')
   }
 
   const handleSubFilterSelect = (filterId) => {
     setActiveSubFilter(filterId)
-    if (filterId === 'large') setActiveCampusFeature('group')
+    if (filterId === 'large') setActiveCampusFeature('large')
+    else if (filterId === 'store99' || filterId === 'new' || filterId === 'offers') navigate(`/restaurants?discovery=${filterId === 'store99' ? '99' : filterId}`)
+    else if (filterId === 'all') navigate('/restaurants?discovery=all')
   }
 
   return <div>
@@ -185,51 +181,12 @@ export default function Home() {
           <Link className="hero-explore-link" to="/restaurants">Explore all kitchens <ArrowRight size={16} /></Link>
         </div>
 
-        <div className="promo-bento-grid">
-          <Link to="/offers" className="promo-bento-card promo-bento-tall">
-            <span className="promo-chip">LIMITED DEAL</span>
-            <h2>Get 70% OFF</h2>
-            <p>On your cravings! Top-rated campus kitchens &amp; midnight bowls.</p>
-            <span className="promo-cta">Grab offer <ArrowRight size={15} /></span>
-          </Link>
-          <div className="promo-bento-stack">
-            <button
-              type="button"
-              className="promo-bento-card promo-bento-compact promo-free-delivery"
-              onClick={() => setActiveCampusFeature('flexdrop')}
-            >
-              <div>
-                <span className="promo-chip">HOSTEL FLEXDROP</span>
-                <h3>Free Delivery</h3>
-                <p>Pool with your hostel block for ₹0 gate drop</p>
-              </div>
-              <span className="promo-arrow"><PackageCheck size={20} /></span>
-            </button>
-            <Link to="/search?q=Dosa" className="promo-bento-card promo-bento-compact promo-store99">
-              <div>
-                <span className="promo-chip">POCKET FRIENDLY</span>
-                <h3>₹99 Store</h3>
-                <p>Meals At ₹99 · Fresh bowls, dosas &amp; snacks</p>
-              </div>
-              <span className="promo-arrow"><Tag size={20} /></span>
-            </Link>
-          </div>
-        </div>
-
-        <div className="secondary-offer-banner">
-          <div>
-            <span className="secondary-offer-tag">MEGA SAVER · CODE CRUMB100</span>
-            <strong>Get flat ₹200 OFF*</strong>
-            <small>On group orders &amp; campus combos above ₹499</small>
-          </div>
-          <Link to="/restaurants" className="secondary-offer-cta">ORDER NOW <ArrowRight size={15} /></Link>
-        </div>
       </div>
     </section>
 
     <section className="page-container section-pad"><div className="section-heading"><div><p className="eyebrow">Your shortcut to delicious</p><h2>What are you in the mood for?</h2></div><Link className="round-arrow" to="/restaurants"><ArrowRight size={18} /></Link></div><CategoryStrip categories={categories} /></section>
 
-    <section className="soft-section"><div className="page-container section-pad"><div className="section-heading"><div><p className="eyebrow">Curated for you</p><h2>Top picks near {location.split(',')[0]}{vegOnly ? ' · Pure Veg' : ''}</h2></div><Link className="inline-link" to="/restaurants">See all <ArrowRight size={15} /></Link></div><div className="restaurant-grid">{filteredRestaurants.slice(0, 4).map((restaurant) => <RestaurantCard restaurant={restaurant} key={restaurant.id} />)}</div>{!filteredRestaurants.length && <div className="empty-state compact"><span>🥗</span><h3>No matching kitchens</h3><p>Try turning off the VEG filter or switching to All.</p><button type="button" className="button button-outline" onClick={() => { setVegOnly(false); setActiveSubFilter('all') }}>Reset filters</button></div>}</div></section>
+    <section className="soft-section"><div className="page-container section-pad">{activeSubFilter === 'store99' ? <DiscoveryDishGrid restaurants={budgetRestaurants} /> : <><div className="section-heading"><div><p className="eyebrow">{activeSubFilter === 'new' ? 'Fresh on the menu' : activeSubFilter === 'offers' ? 'Deals worth grabbing' : 'Curated for you'}</p><h2>{activeSubFilter === 'new' ? 'New on Swiggy' : activeSubFilter === 'offers' ? 'Restaurants with offers' : `Top picks near ${location.split(',')[0]}`}{vegOnly ? ' · Pure Veg' : ''}</h2></div><Link className="inline-link" to="/restaurants">See all <ArrowRight size={15} /></Link></div><div className="restaurant-grid">{filteredRestaurants.map((restaurant) => <RestaurantCard restaurant={restaurant} key={restaurant.id} />)}</div>{!filteredRestaurants.length && <div className="empty-state compact"><span>🥗</span><h3>No matching kitchens</h3><p>Try turning off the VEG filter or switching to All.</p><button type="button" className="button button-outline" onClick={() => { setVegOnly(false); setActiveSubFilter('all') }}>Reset filters</button></div>}</>}</div></section>
 
     <section className="page-container section-pad"><div className="offer-header"><div><p className="eyebrow">A little extra joy</p><h2>Offers worth sharing</h2></div><Link to="/offers" className="inline-link">View all <ArrowRight size={15} /></Link></div><div className="offer-grid">{offers.map((offer) => <Link to={`/offers#${offer.code}`} className={`offer-card offer-${offer.color}`} key={offer.code}><span className="offer-icon">%</span><div><span className="offer-code">{offer.code}</span><h3>{offer.title}</h3><p>{offer.detail}</p></div><ChevronRight className="offer-arrow" size={18} /></Link>)}</div></section>
 
@@ -238,9 +195,7 @@ export default function Home() {
     <Footer />
 
     <GroupOrderModal open={activeCampusFeature === 'group'} onClose={() => setActiveCampusFeature(null)} />
-    <ResponsiveSheet isOpen={activeCampusFeature === 'flexdrop'} onClose={() => setActiveCampusFeature(null)} eyebrow="Campus Hub · Hostel batching" title="Hostel FlexDrop"><FlexDropSheet /></ResponsiveSheet>
-    <HostelRelayDrawer open={activeCampusFeature === 'relay'} onClose={() => setActiveCampusFeature(null)} />
-    <ExamSurvivalCard open={activeCampusFeature === 'exam'} onClose={() => setActiveCampusFeature(null)} />
+    <LargeOrdersSheet open={activeCampusFeature === 'large'} onClose={() => setActiveCampusFeature(null)} />
   </div>
 }
 

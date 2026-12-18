@@ -4,6 +4,7 @@ const CLAIM_WINDOW_MS = 3 * 60 * 1000
 const SLA_MS = 12 * 60 * 1000
 const BOUNTY_PER_DROP = 25
 const GUARD_CUSTODY_STATUS = 'AT_GATE_WITH_SECURITY_GUARD'
+const GUARD_COLLECTION_STATUS = 'COLLECTED_FROM_GUARD'
 const GUARD_CUSTODY_TYPE = 'SECURITY_GUARD'
 const STATE_KEY = '__crumblyPoolRelayState'
 
@@ -85,7 +86,7 @@ function makePool({ addressId, gateLabel, hostelBlock, now = new Date(), capacit
   const slot = slotFor(now)
   const normalizedScheduledSlot = normalizeScheduledSlot(scheduledSlot)
   return {
-    poolId: `pool_${blockSlug(hostelBlock || gateLabel)}`,
+    poolId: `pool_${blockSlug(hostelBlock || gateLabel)}_${blockSlug(addressId)}_${slot.slotId}`,
     poolType: '15-Min FlexDrop Gate Batch',
     hostelBlock: hostelBlock || gateLabel || 'Campus Gate',
     addressId,
@@ -115,10 +116,10 @@ function getOrCreatePool({ addressId, gateLabel, hostelBlock, now = new Date(), 
   return pool
 }
 
-export function snapshotPool(pool, now = new Date()) {
+export function snapshotPool(pool, now = new Date(), options = {}) {
   const poolClosesAt = new Date(pool.slotEnd).getTime()
   const remaining = Math.max(0, poolClosesAt - new Date(now).getTime())
-  const configuredOpen = state().hostelPool.hasOpenPool !== false
+  const configuredOpen = options.hasOpenPool === undefined ? state().hostelPool.hasOpenPool !== false : options.hasOpenPool !== false
   const status = configuredOpen && remaining > 0 && pool.status !== 'FULL'
     ? pool.status
     : configuredOpen && pool.status === 'FULL' ? 'FULL' : 'CLOSED'
@@ -141,20 +142,21 @@ export function snapshotPool(pool, now = new Date()) {
   }
 }
 
-export function getFlexDropPool({ addressId, gateLabel, hostelBlock, now = new Date(), capacity = DEFAULT_CAPACITY, scheduledSlot = 'NOW' }) {
-  return snapshotPool(getOrCreatePool({ addressId, gateLabel, hostelBlock, now, capacity, scheduledSlot }), now)
+export function getFlexDropPool({ addressId, gateLabel, hostelBlock, now = new Date(), capacity = DEFAULT_CAPACITY, scheduledSlot = 'NOW', hasOpenPool }) {
+  return snapshotPool(getOrCreatePool({ addressId, gateLabel, hostelBlock, now, capacity, scheduledSlot }), now, { hasOpenPool })
 }
 
-export function joinFlexDrop({ addressId, gateLabel, hostelBlock, participantId, displayName, people = 1, orderId = null, scheduledSlot = 'NOW', capacity = DEFAULT_CAPACITY, now = new Date() }) {
+export function joinFlexDrop({ addressId, gateLabel, hostelBlock, participantId, displayName, people = 1, orderId = null, scheduledSlot = 'NOW', capacity = DEFAULT_CAPACITY, now = new Date(), hasOpenPool }) {
   const pool = getOrCreatePool({ addressId, gateLabel, hostelBlock, now, capacity, scheduledSlot })
   const requestedPeople = cleanPeople(people)
   const participantKey = String(participantId || 'campus-student')
   const existing = pool.participants.find((participant) => participant.participantId === participantKey)
   if (existing) {
     if (orderId && !existing.orderId) existing.orderId = orderId
-    return snapshotPool(pool, now)
+    return snapshotPool(pool, now, { hasOpenPool })
   }
-  if (state().hostelPool.hasOpenPool === false || new Date(pool.slotEnd).getTime() <= new Date(now).getTime()) {
+  const configuredOpen = hasOpenPool === undefined ? state().hostelPool.hasOpenPool !== false : hasOpenPool !== false
+  if (!configuredOpen || new Date(pool.slotEnd).getTime() <= new Date(now).getTime()) {
     throw Object.assign(new Error('There is no open hostel pool right now'), { status: 409 })
   }
   if (pool.totalPeople + requestedPeople > pool.capacity) {
@@ -169,12 +171,12 @@ export function joinFlexDrop({ addressId, gateLabel, hostelBlock, participantId,
   })
   pool.totalPeople += requestedPeople
   if (pool.totalPeople >= pool.capacity) pool.status = 'FULL'
-  return snapshotPool(pool, now)
+  return snapshotPool(pool, now, { hasOpenPool })
 }
 
 const RELAY_DEMO_MEMBERS = ['Aarav · C-204', 'Meera · C-311', 'Kabir · C-402', 'You']
 
-export function getLinkedFlexDropPool({ addressId, gateLabel, hostelBlock, now = new Date(), capacity = DEFAULT_CAPACITY }) {
+export function getLinkedFlexDropPool({ addressId, gateLabel, hostelBlock, now = new Date(), capacity = DEFAULT_CAPACITY, hasOpenPool }) {
   const pool = getOrCreatePool({ addressId, gateLabel, hostelBlock, now, capacity })
   if (pool.totalPeople === 0 && pool.status === 'OPEN') {
     RELAY_DEMO_MEMBERS.slice(0, Math.min(4, pool.capacity)).forEach((displayName, index) => {
@@ -188,16 +190,16 @@ export function getLinkedFlexDropPool({ addressId, gateLabel, hostelBlock, now =
     })
     pool.totalPeople = pool.participants.reduce((sum, participant) => sum + participant.people, 0)
   }
-  return snapshotPool(pool, now)
+  return snapshotPool(pool, now, { hasOpenPool })
 }
 
-export function claimPoolPicker({ poolId, pickerName, now = new Date() } = {}) {
+export function claimPoolPicker({ poolId, pickerName, hasOpenPool, now = new Date() } = {}) {
   const target = [...state().pools.values()].find((pool) => pool.poolId === poolId)
   if (!target) return null
   target.pickerName = String(pickerName || 'You (Primary Picker)').slice(0, 80)
   target.status = target.status === 'FULL' ? 'FULL' : 'PICKER_CLAIMED'
   target.pickerClaimedAt = nowIso(now)
-  return snapshotPool(target, now)
+  return snapshotPool(target, now, { hasOpenPool })
 }
 
 export function resetFlexDropPools() {
@@ -250,6 +252,28 @@ export function seedRelayOrders(orders = [], now = Date.now()) {
     current.orders.set(normalized.orderId, normalized)
   })
   current.seeded = true
+}
+
+export function registerRelayOrder(order = {}, now = Date.now()) {
+  const current = relayState()
+  const normalized = normalizeOrder({ ...order, custodyType: 'POOL_RELAY', status: order.status || 'AT_GATE_READY_FOR_DROP' }, now)
+  const existing = current.orders.get(normalized.orderId)
+  if (existing) return { ...existing }
+  current.orders.set(normalized.orderId, normalized)
+  return { ...normalized }
+}
+
+export function getRelayOrder(orderId) {
+  const order = relayState().orders.get(String(orderId || ''))
+  return order ? { ...order } : null
+}
+
+export function markPoolRewardClaimed(orderId, now = Date.now()) {
+  const order = relayState().orders.get(String(orderId || ''))
+  if (!order) return null
+  order.poolRewardClaimed = true
+  order.poolRewardClaimedAt = nowIso(now)
+  return { ...order }
 }
 
 export function resetRelayState() {
@@ -324,6 +348,21 @@ export function getRunnerWallet(runnerId) {
   return { ...wallet, ledger: wallet.ledger.map((entry) => ({ ...entry })) }
 }
 
+export function publicRelayOrder(order = {}) {
+  const { deliveryOtp, recipientPin, collectionOtp, custodyOtp, ...safeOrder } = order
+  return { ...safeOrder }
+}
+
+function publicPoolState(poolState) {
+  if (!poolState) return null
+  return {
+    ...poolState,
+    seededPoolOrders: Array.isArray(poolState.seededPoolOrders)
+      ? poolState.seededPoolOrders.map(publicRelayOrder)
+      : poolState.seededPoolOrders
+  }
+}
+
 export function verifyDoorstepPin({ runner, relayOrderId, recipientPin, now = Date.now() }) {
   expireRelayOrders(now)
   const runnerId = runnerKey(runner)
@@ -388,9 +427,9 @@ export function createSecurityCustody({ orderId, orderReference, restaurantName,
 export function verifySecurityCollection({ orderId, collectionOtp, now = Date.now() }) {
   const order = relayState().orders.get(String(orderId))
   if (!order || order.custodyType !== GUARD_CUSTODY_TYPE) throw relayError('Security custody order was not found', 404)
-  if (order.status === 'COLLECTED' && order.collectionVerified) return { order: { ...order }, alreadyCollected: true }
+  if (order.status === GUARD_COLLECTION_STATUS && order.collectionVerified) return { order: { ...order }, alreadyCollected: true }
   if (String(order.collectionOtp) !== String(collectionOtp || '')) throw relayError('Collection OTP is incorrect', 403)
-  order.status = 'COLLECTED'
+  order.status = GUARD_COLLECTION_STATUS
   order.collectionVerified = true
   order.collectedAt = nowIso(now)
   return { order: { ...order }, alreadyCollected: false }
@@ -433,15 +472,15 @@ export function getRelaySnapshot({ block, runnerId, poolState, now = Date.now() 
   const runnerOrders = runnerId ? orders.filter((order) => order.runnerId === String(runnerId) && ['CLAIMED_BY_RUNNER', 'GATE_HANDOFF_VERIFIED'].includes(order.status)) : []
   const custodyOrders = orders.filter((order) => order.custodyType === GUARD_CUSTODY_TYPE)
   return {
-    orders: orders.map((order) => ({ ...order })),
-    opportunities: opportunities.map((order) => ({ ...order })),
-    runnerOrders: runnerOrders.map((order) => ({ ...order })),
-    custodyOrders: custodyOrders.map((order) => ({ ...order })),
+    orders: orders.map(publicRelayOrder),
+    opportunities: opportunities.map(publicRelayOrder),
+    runnerOrders: runnerOrders.map(publicRelayOrder),
+    custodyOrders: custodyOrders.map(publicRelayOrder),
     wallet: getRunnerWallet(runnerId),
     unitEconomics: relayUnitEconomics(orders.filter((order) => order.status === 'DELIVERED_PIN_VERIFIED')),
-    hostelPoolState: poolState || null,
+    hostelPoolState: publicPoolState(poolState),
     hasOpenPool: poolState?.hasOpenPool === true
   }
 }
 
-export { BOUNTY_PER_DROP, GUARD_CUSTODY_STATUS, GUARD_CUSTODY_TYPE }
+export { BOUNTY_PER_DROP, GUARD_CUSTODY_STATUS, GUARD_COLLECTION_STATUS, GUARD_CUSTODY_TYPE }
