@@ -1,14 +1,18 @@
-# Crumbly — Campus-Native Commerce Layer (`Swiggy_Drop`)
+# Crumbly — The Campus Commerce Layer
 
-[![Hackathon](https://img.shields.io/badge/Swiggy-Food%20for%20Thought%202.0-FC8019?style=flat-square)](#)
+[![Hackathon](https://img.shields.io/badge/Swiggy-Food%20for%20Thought%202.0-FC8019?style=flat-square)](#team--license)
+[![Demo Video](https://img.shields.io/badge/Demo%20Video-Watch%20on%20Drive-0F8A65?style=flat-square&logo=googledrive&logoColor=white)](https://drive.google.com/file/d/1WZRoX80r02TDtOBCFjLx-x_etMNBgBPr/view?usp=drive_link)
 [![Stack](https://img.shields.io/badge/Stack-React%2018%20%7C%20Vite%206%20%7C%20Node.js%20%7C%20Express%20%7C%20Socket.IO-111827?style=flat-square)](#technology-stack)
-[![MCP](https://img.shields.io/badge/Swiggy%20MCP-Food%20%7C%20Instamart%20%7C%20Dineout%20%7C%20Scenes-0F8A65?style=flat-square)](#swiggy-mcp-integration)
+[![MCP](https://img.shields.io/badge/Swiggy%20MCP-Food%20%7C%20Instamart%20%7C%20Dineout%20%7C%20Scenes-0F8A65?style=flat-square)](#system-architecture)
 [![Tests](https://img.shields.io/badge/Tests-37%2F37%20Passing-10B981?style=flat-square)](#verification-tests--build)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6B7280?style=flat-square)](LICENSE)
 
 > **Turning hostel chaos into pooled, ₹0-delivery campus commerce.**
+> Faster Gate Drops. Happier Campuses. Stronger Economics.
 
-**Crumbly** (repository: `Swiggy_Drop`) is a full-stack campus food-delivery prototype built on **Swiggy MCP** standards for the last 100 metres between a delivery gate and a hostel room. It batches nearby student orders into a **15-minute ₹0 Hostel Pool**, lets verified `@college.edu` student runners deliver sealed neighbour bags for an idempotent **`+₹25 Swiggy Cash`** bounty, and routes orders safely to **`Main Gate #2 • Rack B-2`** security-guard custody with a 4-digit collection OTP when no pool is open.
+**Crumbly** (repository: [`shreemonmishra/Swiggy_Drop`](https://github.com/shreemonmishra/Swiggy_Drop)) is a full-stack campus commerce layer built on **Swiggy MCP** standards for the last 100 metres between a delivery gate and a hostel room. It batches nearby student orders into a **15-minute ₹0 Hostel Pool**, lets verified `@college.edu` student runners deliver sealed neighbour bags for an idempotent **`+₹25 Swiggy Cash`** bounty, and routes orders safely to **`Main Gate #2 • Rack B-2`** security-guard custody with a 4-digit collection OTP when no pool is open.
+
+**Quick Links:** [Watch Demo Video](https://drive.google.com/file/d/1WZRoX80r02TDtOBCFjLx-x_etMNBgBPr/view?usp=drive_link) · [GitHub Repository](https://github.com/shreemonmishra/Swiggy_Drop) · [18-Slide Pitch Deck Overview](#pitch-deck-overview) · [Run Locally](#setup--run-guide-windows--macoslinux)
 
 ---
 
@@ -16,11 +20,15 @@
 
 - [Why We Built Crumbly](#why-we-built-crumbly)
 - [Core Capabilities](#core-capabilities)
+- [Methodology Pipeline](#methodology-pipeline)
 - [System Architecture](#system-architecture)
 - [Unified Logistics State Machine](#unified-logistics-state-machine)
 - [Request & Safety Flow](#request--safety-flow)
-- [Campus Unit Economics](#campus-unit-economics)
+- [USP & Competitive Advantage](#usp--competitive-advantage)
+- [Business Model & Unit Economics](#business-model--unit-economics)
+- [Scalability, Limitations & Roadmap](#scalability-limitations--roadmap)
 - [Technology Stack](#technology-stack)
+- [Pitch Deck Overview](#pitch-deck-overview)
 - [Project Structure](#project-structure)
 - [Setup & Run Guide (Windows & macOS/Linux)](#setup--run-guide-windows--macoslinux)
 - [Environment Configuration & Demo Modes](#environment-configuration--demo-modes)
@@ -34,28 +42,61 @@
 
 ## Why We Built Crumbly
 
-Hostel ordering breaks down in four predictable ways every night:
+Solo delivery apps assume apartments with doorbells — not hundreds of students sharing one gate, fixed mess fees, and tight budgets. Hostel ordering breaks down in four predictable ways every night:
 
 | Pain Point | Impact | How Crumbly Solves It |
 | :--- | :--- | :--- |
-| **Gate Bottlenecks** | Delivery riders wait repeatedly at hostel gates for separate solo orders. | **15-min Hostel Pool** batches block orders into one **₹0-delivery** gate drop. |
+| **Gate Bottlenecks** | Delivery riders repeat the same last-100m trip and wait at hostel gates for separate solo orders. | **15-min Hostel Pool** batches block orders into one **₹0-delivery** gate drop. |
 | **Squad Decision Fatigue** | Endless veg/non-veg debates under student budgets & manual UPI math. | **Craving-to-Cart AI & Group Solver** builds mixed combos under `₹1,000` with exact per-person splits. |
-| **Sunk Mess Money** | Skipped prepaid hostel mess meals turn into lost value. | **Mess-Skip Ledger** mints **`+₹65` Campus Credits** before cutoff & tracks roommate IOUs. |
-| **Late-Night Dead Ends** | Closed kitchens strand students during exam nights. | **Exam Night Survival Mode** fails over `Food → Instamart` for in-stock **`≤ ₹299`** kits. |
+| **Sunk Mess Money** | Skipped prepaid hostel mess meals vanish as lost value instead of funding cravings. | **Mess-Skip Ledger** mints **`+₹65` Campus Credits** before cutoff & tracks roommate IOUs. |
+| **Late-Night Dead Ends** | Closed kitchens strand students during exam nights with empty searches. | **Exam Night Survival Mode** fails over `Food → Instamart` for in-stock **`≤ ₹299`** kits. |
+
+### Who Is Affected & Limits of Existing Apps
+
+| Stakeholders Affected | Limits of Existing Delivery Apps |
+| :--- | :--- |
+| **Students:** Solo delivery fees & split-math friction | No 15-min hostel-scoped pool |
+| **Riders:** Repeated gate-wait dwell during meal rushes | No verified student runner relay |
+| **Guards:** Unindexed bags piling up at security cabins | No OTP-indexed guard rack slot |
+| **Platform:** Low-margin solo drops & midnight churn | No deterministic `Food → Instamart` failover |
+
+**Unique Value Proposition:** One campus-native layer unifying **Food**, **Instamart**, **Dineout**, **hostel pooling**, and a **guardrailed Hinglish AI concierge** on top of a **single pool, relay & guard state machine** — with an **`INV-2` HTTP `403`** safety gate preventing unconfirmed orders.
 
 ---
 
 ## Core Capabilities
 
-- **Multi-Vertical Discovery:** `12` restaurants (`108` dishes) across **All**, **₹99 Store**, **Large Orders**, **New**, and **Offers** tabs, plus dedicated **Instamart** (`16` grocery SKUs) and **Dineout** (`5` campus venues with booking slots) views.
-- **Group Orders (`2–6` roommates):** Deterministic `budget-solver.js` respects the `₹1,000` single-cart Food MCP ceiling and computes subtotal, packaging, GST, and rounded UPI splits.
-- **Large Orders (`10–50+` guests):** Intentionally separate catering flow (`LargeOrdersSheet.jsx`) with bulk trays, tiered `10%–20% OFF`, advance event slots, and multi-rider dispatch — no `₹1,000` cap.
-- **Mess-Skip & Pocket-Money Ledger (`/mess-ledger`):** Trade skipped meals before cutoff for **`+₹65` Campus Credits**, redeem directly inside checkout, and manage **To Receive / To Pay** roommate tabs.
-- **Exam Night Survival Mode:** Deterministic **`Food MCP → Instamart MCP`** failover assembling in-stock midnight study kits strictly within `₹99–₹299`.
-- **15-Min Hostel Pool & Guard Custody (`/checkout`, `/pool-hub`):** One live gate routing toggle — **15-min pool (`₹0`)** or **No pool · guard (`Main Gate #2 • Rack B-2`, 4-digit OTP)**.
-- **Two-Stage OTP/QR Handover (`/orders/:id/pool-handoff`):** Stage 1 Master OTP gate handover from the rider → Stage 2 per-mate QR/OTP verification → idempotent **`+₹25 Swiggy Cash`** runner payout.
-- **Crumbly AI Concierge (`CampusAgentWidget.jsx`):** Pointer/touch draggable, `en-IN` Web Speech API voice input, English & Hinglish parser (e.g., *"4 dost, 2 veg 2 non veg 800 ke andar"*), grounded action cards, and an amber guardrail shield.
+| # | Capability | Key Spec | Problem Solved |
+| :---: | :--- | :--- | :--- |
+| **01** | **Multi-Vertical Catalog** | `12` kitchens (`108` dishes), `16` Instamart SKUs, `5` Dineout venues · `5` tabs (`All`, `₹99 Store`, `Large Orders`, `New`, `Offers`) | Fragmented student browsing |
+| **02** | **Craving AI & Large Orders** | Deterministic `2–6` roommate UPI splits (`≤ ₹1,000`) + separate `10–50+` bulk catering trays (`10%–20% OFF`, no cap) | Squad decision & split fatigue |
+| **03** | **Mess-Skip & Split Ledger** | Toggle off before cutoff for **`+₹65` Campus Credits**, redeem in checkout, manage **To Receive / To Pay** tabs | Sunk prepaid mess value |
+| **04** | **Exam Night Survival Mode** | Deterministic `Food MCP → Instamart MCP` failover assembling in-stock study kits strictly **`≤ ₹299`** (demo kits `₹240–₹241`) | Midnight kitchen dead ends |
+| **05** | **Pool, Relay & Guard Custody** | 15-min **`₹0`** pool, Stage 1 Master OTP + Stage 2 mate QR/OTP (`+₹25 Swiggy Cash`), or **`Main Gate #2 • Rack B-2`** fallback | Gate bottlenecks & lost bags |
+| **06** | **Crumbly AI Concierge** | Draggable `en-IN` Web Speech API voice & Hinglish drawer with amber guardrail shield blocking unsafe inputs | Slow search & prompt risk |
+
 - **Judge / Ops Telemetry (`Ctrl+J` / `Cmd+J`):** Live MCP trace inspector (`Food → Instamart → Dineout → Pool → Guard`), `429 Retry-After` metadata, and target campus KPIs.
+- **Note on WhatsApp Pool Invite:** The 1-click WhatsApp pool invite card shown in Slide 9 of the pitch deck is explicitly scoped as a **planned Phase 2 concept** (zero-CAC hostel pool sharing), not yet shipped in the prototype.
+
+---
+
+## Methodology Pipeline
+
+Every user request passes through **five deterministic stages** — zero hallucinated prices and zero unconfirmed orders:
+
+```text
+[01 Capture Intent] -> [02 Guardrail & Parse] -> [03 MCP Gateway] -> [04 Domain Solvers] -> [05 Confirm & Dispatch]
+  UI / Search /          PII & injection           Food, IM,           Authoritative math,     INV-2 (403) gate,
+  en-IN voice            filter (<=400 chars),     Dineout, Scenes     diet match, GST &       Pool/Guard routing,
+  (useVoiceInput.js)     EN + Hinglish parser      + 429 retry         exam failover           OTP/QR + Socket.IO
+```
+
+| Core Engine | Responsibility |
+| :--- | :--- |
+| **`budget-solver.js`** | Flattens restaurant menus, matches exact veg/non-veg headcount, computes `items + ₹15 + ₹6 + 5% GST`, enforces `≤ ₹1,000`, and outputs rounded UPI splits. |
+| **`exam-survival.js`** | Detects late-night mode when kitchens go offline and builds in-stock Instamart study bundles bounded strictly within `₹99–₹299`. |
+| **`pool-relay-engine.js`** | Sole source of truth for 15-min pools, guard **`Rack B-2`** custody, and runner relay — enforces idempotent **`+₹25`** payout once per verified run. |
+| **`INV-2` & Price Authority** | `POST /api/confirm` rejects missing `EXPLICIT_USER_CONFIRM` with **HTTP `403`** and recomputes all item prices from the authoritative menu. |
 
 ---
 
@@ -116,6 +157,17 @@ flowchart TB
   Mem -. "Production Target" .-> Mongo
 ```
 
+### Architecture Non-Functional Guarantees
+
+| Security | Reliability | Scalability |
+| :--- | :--- | :--- |
+| Zero client-exposed MCP tokens | `429 Retry-After` retry once (`≤ 3s`) | Max `4` parallel MCP workers |
+| `INV-2` explicit confirmation gate (`403`) | Graceful offline fixture fallback | Hostel-scoped pool isolation |
+| Server price check & OTP redaction | Idempotent `+₹25` & guard OTP | Socket.IO rooms per `order:<id>` |
+| Bounded JSON (`1mb`) & explicit CORS | Live COD gated off by default | `100`-trace telemetry ring buffer |
+
+> **9 persistence-ready Mongoose models** (`backend/src/models/schemas.js`): `User` · `Food` · `Restaurant` · `Address` · `Cart` · `Order` · `Coupon` · `Payment` · `Review`. Currently running on in-memory state (`seedData.js`) for zero-DB local demos.
+
 ---
 
 ## Unified Logistics State Machine
@@ -175,7 +227,29 @@ sequenceDiagram
 
 ---
 
-## Campus Unit Economics
+## USP & Competitive Advantage
+
+| Capability | Crumbly | Solo Delivery Apps | WhatsApp Splits | Campus Canteens |
+| :--- | :---: | :---: | :---: | :---: |
+| **15-Min Hostel Pool (`₹0` Fee)** | ✅ Native block pool | ❌ Solo orders | 〰️ Ad-hoc chats | ❌ Walk-in only |
+| **Verified Student Relay (`+₹25`)** | ✅ Master OTP + QR | ❌ Gate dwell | ❌ Unverified | ❌ None |
+| **Guard Custody (`Rack B-2`)** | ✅ 4-digit OTP slot | 〰️ Unindexed drop | ❌ None | ❌ None |
+| **Budget Solver & UPI Split** | ✅ Exact GST math | ❌ Manual math | 〰️ Error-prone | ❌ Per item |
+| **Large Events (`10–50+`, No Cap)** | ✅ `10–20%` bulk trays | 〰️ Cart caps | 〰️ Phone calls | 〰️ Fixed menu |
+| **Mess-Skip Credits (`+₹65`)** | ✅ Instant wallet | ❌ None | ❌ None | ❌ No carryover |
+| **`Food → Instamart` Failover** | ✅ `≤ ₹299` kits | ❌ Empty search | ❌ Manual switch | ❌ Closed late |
+| **Guardrailed Hinglish AI** | ✅ `en-IN` + `INV-2` | 〰️ Basic search | ❌ None | ❌ None |
+
+*Legend: ✅ Built in prototype · 〰️ Partial / manual · ❌ Absent*
+
+**Three Core Moats:**
+1. **Closed-Loop Liquidity:** Mess-Skip (`+₹65`) and Runner (`+₹25`) rewards stay inside Swiggy.
+2. **Single State Machine:** One engine owns pools, relay, and guard rack — zero conflicting states.
+3. **Safe AI by Design:** AI previews only; `INV-2` ensures humans confirm every order.
+
+---
+
+## Business Model & Unit Economics
 
 Every campus checkout is calculated server-side as an all-in bill:
 
@@ -189,13 +263,64 @@ itemsSubtotal
 = totalPayable (capped at ₹1,000 for Food MCP single-cart plans)
 ```
 
+### Real Checkout Savings Example (`₹418` Food Cart)
+
+Captured directly from the live checkout flow via Playwright:
+
+| Routing Option | Delivery / Credit | Total Payable | Savings vs. Solo Guard |
+| :--- | :--- | :---: | :---: |
+| **No-Pool Guard (`Rack B-2`)** | `+₹35` delivery fee | **`₹495`** | Baseline |
+| **15-Min Hostel Pool** | **`₹0`** delivery fee | **`₹460`** | **`−₹35`** (`7.1%`) |
+| **Pool + Mess-Skip Credit** | **`₹0`** fee · **`−₹65`** credit | **`₹395`** | **`−₹100`** (`20.2%`) *before `+₹25` runner cash* |
+
+### Target Segments, Revenue Levers & Stakeholder Value
+
+| Target Segments | Revenue Levers | Stakeholder Value |
+| :--- | :--- | :--- |
+| Hostel residents & squads | `₹6` platform + `₹15` packaging fee | **Swiggy:** Higher AOV & retention |
+| Student clubs & hostel fests | Higher GMV (Group & Bulk `10–50+`) | **Students:** `₹0` pool fee + `₹65` / `₹25` credits |
+| Partner mess operators | Instamart & Dineout cross-sell | **Riders:** 1 single gate handover per pool |
+| Nearby cafes & Dineout venues | Fewer low-margin solo rider trips | **Guards:** Labeled `Rack B-2` + OTP slot |
+
+### Validated in Prototype Code vs. Projected Targets
+
 | Category | Metric | Status |
 | :--- | :--- | :--- |
-| **Pool Delivery Fee** | `₹0` (open 15-min pool) vs `₹35` (no-pool guard route) | Implemented in code |
-| **Student Runner Bounty** | `+₹25 Swiggy Cash` (idempotent per verified run) | Implemented in code |
-| **Mess-Skip Credit** | `+₹65` per skipped meal (redeemable in checkout) | Implemented in code |
-| **Large Orders Tiers** | `10%–20% OFF` bulk trays (`10–50+` guests, no cap) | Implemented in code |
-| **Ops Telemetry KPIs** | `+₹94/order Margin` · `14m Dwell Saved` · `4.2x AOV` | **Demo telemetry / pilot targets** |
+| **Pool Delivery Fee** | `₹0` (open 15-min pool) vs `₹35` (no-pool guard route) | **Implemented in code** |
+| **Student Runner Bounty** | `+₹25 Swiggy Cash` (idempotent per verified run) | **Implemented in code** |
+| **Mess-Skip Credit** | `+₹65` per skipped meal (redeemable in checkout) | **Implemented in code** |
+| **Large Orders Tiers** | `10%–20% OFF` bulk trays (`10–50+` guests, no cap) | **Implemented in code** |
+| **Food MCP Single-Cart Cap** | `₹1,000` ceiling enforced server-side | **Implemented in code** |
+| **Ops Telemetry KPIs** | `+₹94` Margin / Order · `14m` Dwell Saved · `4.2×` AOV Lift | **Projected (Demo Telemetry — Not Field-Measured)** |
+
+> *Live ROI, dwell-time reduction, and AOV lift require a controlled campus pilot.*
+
+---
+
+## Scalability, Limitations & Roadmap
+
+### How It Scales Technically
+
+- **Hostel Sharding:** Pools keyed by `campus + block` isolate state contention cleanly.
+- **Horizontal API:** Stateless JWT + Socket.IO Redis adapter enable multi-node real-time push.
+- **Live MCP OAuth:** Drop-in bearer token mode connects live Swiggy endpoints with zero UI rewrite.
+- **MongoDB Atlas Persistence:** Flip optional `MONGODB_URI` across the 9 existing Mongoose schemas.
+
+### Current Limitations (Honest)
+
+- Runs on deterministic offline fixtures until Builders Club OAuth allowlisting is active.
+- Live COD order placement stays gated off (`EXECUTE_LIVE_COD_ORDER=false`).
+- Razorpay operates in test-key mode; hostel mess ERP integration is simulated.
+- Field dwell-time and AOV lift require a live campus pilot (current `Ctrl+J` numbers are demo targets).
+
+### 4-Phase Development Roadmap
+
+| Phase | Timeline | Scope | Status |
+| :--- | :--- | :--- | :---: |
+| **Phase 1 · Hackathon Prototype** | Now | React + Express + Socket.IO, 4 MCP domains, unified SoT, Crumbly AI, `37/37` tests | **Completed** |
+| **Phase 2 · 1-Hostel Live Pilot** | 1–2 Months | Live MCP OAuth, real Razorpay UPI, **1-click WhatsApp pool invites**, measure real dwell & AOV | Next Milestone |
+| **Phase 3 · Multi-Campus Rollout** | 3–6 Months | Mess ERP tie-ups, Redis + MongoDB Atlas, guard-cabin tablet scan & push alerts | Scale Up |
+| **Phase 4 · Beyond Campuses** | 6–12 Months | Extend pooled gate drops & relay to tech parks, co-living PGs & gated societies | Expansion |
 
 ---
 
@@ -210,6 +335,33 @@ itemsSubtotal
 | **External APIs** | Swiggy MCP (`food`, `im`, `dineout`, `scenes`), Razorpay SDK 2.9 | Single gateway with `429 Retry-After` retry, max 4 parallel workers & fixtures |
 | **State & Data** | In-memory state (`seedData.js`) + `simulation-fixtures.json`; 9 Mongoose 8 schemas | Zero-DB instant demo startup with production MongoDB blueprints ready |
 | **Testing** | Node built-in test runner (`node --test`) | Zero extra test framework overhead; runs `37` tests in `~3s` |
+
+---
+
+## Pitch Deck Overview
+
+The full 18-slide widescreen presentation (`Crumbly_Pitch_Deck.pdf`) is kept out of Git via `.gitignore` to keep the repository lightweight. Below is the slide-by-slide index:
+
+| Slides | Section | Focus |
+| :---: | :--- | :--- |
+| **01** | **Title Slide** | Crumbly — The Campus Commerce Layer, team, hero mockup |
+| **02** | **Problem Statement** | 4 hostel pain points, affected stakeholders, limits of existing apps |
+| **03** | **Proposed Solution** | Unified multi-vertical layer, UVP, `INV-2` safety gate (`403`) |
+| **04** | **Key Features** | 6 core problem-to-solution capabilities |
+| **05** | **Product Demo 01** | Multi-vertical discovery (`Food`, `Instamart`, `Dineout`) |
+| **06** | **Product Demo 02** | Craving-to-Cart AI & Group Orders (`2–6` split, `≤ ₹1,000`) |
+| **07** | **Product Demo 03** | Large Orders (`10–50+` bulk catering, `10–20% OFF`, no cap) |
+| **08** | **Product Demo 04** | Mess-Skip Credits (`+₹65`) & Exam Night Failover (`≤ ₹299`) |
+| **09** | **Product Demo 05** | Gate Routing (`₹0` pool / `Rack B-2` guard) & Phase 2 WhatsApp invite concept |
+| **10** | **Product Demo 06** | Two-Stage OTP/QR handoff (`+₹25` Cash) & guardrailed Crumbly AI |
+| **11** | **Methodology** | 5-stage deterministic pipeline & backend solver modules |
+| **12** | **System Architecture** | 4-layer Swiggy MCP stack + Security, Reliability & Scalability |
+| **13** | **Technology Stack** | 6 implemented layers (transparent prototype inventory) |
+| **14** | **USP & Competition** | 8-row matrix vs. solo apps, WhatsApp splits & campus canteens |
+| **15** | **Business Model** | Validated checkout math vs. projected pilot targets |
+| **16** | **Results & Impact** | Automated test breakdown & `₹418` checkout savings chart *(deck snapshot predates 2 added hardening tests; current repo passes `37/37`)* |
+| **17** | **Scalability & Roadmap** | Technical scale path, honest limits & 4-phase rollout plan |
+| **18** | **Conclusion** | Faster Gate Drops. Happier Campuses. Stronger Economics. + Repo & Demo links |
 
 ---
 
@@ -530,7 +682,10 @@ Verified locally after hardening fixes:
 
 ## Team & License
 
+> **Crumbly proves Swiggy doesn't need a new fleet to win Indian campuses — it just needs a smarter campus-native commerce layer on top of MCP.**
+
 - **Team Crumbly:** Shreemon Mishra & Nikhil Kumar Jha
 - **Event:** Swiggy Food for Thought 2.0
 - **Repository:** [github.com/shreemonmishra/Swiggy_Drop](https://github.com/shreemonmishra/Swiggy_Drop)
+- **Demo Video:** [Watch on Google Drive](https://drive.google.com/file/d/1WZRoX80r02TDtOBCFjLx-x_etMNBgBPr/view?usp=drive_link)
 - **License:** [MIT](LICENSE)
