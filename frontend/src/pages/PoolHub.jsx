@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { ArrowLeft, CheckCircle2, Clock3, Coins, DoorOpen, LockKeyhole, QrCode, Users, Briefcase } from 'lucide-react'
 import { useStore } from '../context/StoreContext'
 import { api } from '../services/api'
+import { DEMO_HINTS_ENABLED } from '../config/demoMode'
 
 export default function PoolHub() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -124,7 +125,7 @@ export default function PoolHub() {
                     <input
                       value={otpInputs[pool.poolId] || ''}
                       onChange={(e) => setOtpInputs((prev) => ({ ...prev, [pool.poolId]: e.target.value }))}
-                      placeholder="Rider Handover OTP (4829)"
+                      placeholder={DEMO_HINTS_ENABLED ? 'Local demo OTP (4829)' : 'Enter 4-digit Rider Handover OTP'}
                       maxLength={4}
                     />
                     <button
@@ -151,7 +152,7 @@ export default function PoolHub() {
                 <strong>{availablePools.find((p) => p.poolId === (selectedPoolOption?.poolId || 'POOL-GATE2-B'))?.pickerName || 'Assigning at Door'}</strong>
               </p>
             </div>
-            <span className="pool-otp-hint">Your OTP: 7319</span>
+            {DEMO_HINTS_ENABLED && <span className="pool-otp-hint">Local demo OTP: 7319</span>}
           </div>
 
           <div className="pool-qr-row">

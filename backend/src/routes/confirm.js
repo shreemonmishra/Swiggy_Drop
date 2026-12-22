@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { optionalAuth } from '../middleware/auth.js'
 import { callFoodMCP, getSimulationFixtures, resolveHostelAddress } from '../lib/mcp-client.js'
 import {
   configureHostelPoolState,
@@ -26,22 +27,54 @@ function normalizeItems(items) {
   return normalized
 }
 
+async function normalizeAuthorizedItems(items, restaurantId) {
+  if (!items || !restaurantId) return null
+  const menuResult = await callFoodMCP('get_restaurant_menu', { restaurantId: String(restaurantId) })
+  const data = menuResult.data || {}
+  const resolvedRestaurantId = data.restaurantId || data.restaurant?.restaurantId || data.restaurant?.id
+  if (resolvedRestaurantId && String(resolvedRestaurantId) !== String(restaurantId)) return null
+  const rawItems = Array.isArray(data.items)
+    ? data.items
+    : Array.isArray(data.restaurant?.menu?.items)
+      ? data.restaurant.menu.items
+      : Array.isArray(data.restaurant?.menu)
+        ? data.restaurant.menu
+        : []
+  const catalog = new Map(rawItems.map((item) => [String(item.menu_item_id || item.menuItemId || item.id || ''), item]))
+  const authorized = items.map((item) => {
+    const catalogItem = catalog.get(item.menu_item_id)
+    const price = Number(catalogItem?.price ?? catalogItem?.finalPrice ?? catalogItem?.offerPrice)
+    if (!catalogItem || !Number.isFinite(price) || price <= 0) return null
+    return {
+      menu_item_id: item.menu_item_id,
+      quantity: item.quantity,
+      price,
+      name: String(catalogItem.name || catalogItem.itemName || item.name)
+    }
+  })
+  return authorized.every(Boolean) ? authorized : null
+}
+
 async function configureFromFixtures(req) {
   const fixtures = await getSimulationFixtures()
   const fixturePool = fixtures.hostelPoolState || {}
   const requested = req.body?.hasOpenPool
-  const hasOpenPool = requested === undefined ? fixturePool.hasOpenPool !== false : String(requested) === 'true'
+  const configuredOpen = fixturePool.hasOpenPool !== false
+  const hasOpenPool = requested === false || String(requested).toLowerCase() === 'false' ? false : configuredOpen
   configureHostelPoolState(fixturePool)
   return { ...getHostelPoolState(), ...fixturePool, hasOpenPool }
 }
 
-router.post('/', async (req, res, next) => {
+router.post('/', optionalAuth, async (req, res, next) => {
   // INV-2: an order cannot be placed without an explicit user confirmation token.
   if (req.body?.userConfirmed !== CONFIRM_LITERAL) return res.status(403).json({ message: `Confirmation must equal ${CONFIRM_LITERAL}`, code: 'INV-2' })
+  if (!req.user) return res.status(401).json({ message: 'Please sign in to confirm a campus order' })
   try {
-    const items = normalizeItems(req.body.items)
+    const submittedItems = normalizeItems(req.body.items)
     const submittedTotal = Number(req.body.totalPayable)
-    if (!items || !Number.isFinite(submittedTotal) || submittedTotal < 0 || submittedTotal > 1000) return res.status(400).json({ message: 'A valid item list and totalPayable up to ₹1,000 are required' })
+    if (!submittedItems || !Number.isFinite(submittedTotal) || submittedTotal < 0 || submittedTotal > 1000) return res.status(400).json({ message: 'A valid item list and totalPayable up to ₹1,000 are required' })
+    const items = await normalizeAuthorizedItems(submittedItems, req.body.restaurantId)
+    if (!items) return res.status(400).json({ message: 'Items must match the authoritative restaurant menu' })
     const itemsSubtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
     const packagingCharge = 15
     const gstEstimate = Math.round(itemsSubtotal * 0.05)

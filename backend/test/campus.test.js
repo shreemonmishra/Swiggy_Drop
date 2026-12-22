@@ -324,13 +324,13 @@ test('open-pool confirmation shares the relay engine with pool reads', async () 
   resetFlexDropPools()
   const response = await requestApp('/api/confirm', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
     body: JSON.stringify({
       restaurantId: 'sim-behrouz',
       restaurantName: 'Behrouz Biryani',
       participantId: 'route-pool-student',
       items: [{ id: 'sim-behrouz-1', name: 'Subz Biryani Bowl', price: 100, quantity: 1 }],
-      totalPayable: 126,
+      totalPayable: 219,
       hasOpenPool: true,
       userConfirmed: 'EXPLICIT_USER_CONFIRM'
     })
@@ -365,13 +365,13 @@ test('no-pool confirmation creates guard custody at Main Gate #2 Rack B-2', asyn
   resetRelayState()
   const response = await requestApp('/api/confirm', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
     body: JSON.stringify({
       restaurantId: 'sim-behrouz',
       restaurantName: 'Behrouz Biryani',
       participantId: 'route-guard-student',
       items: [{ id: 'sim-behrouz-1', name: 'Subz Biryani Bowl', price: 100, quantity: 1 }],
-      totalPayable: 161,
+      totalPayable: 254,
       hasOpenPool: false,
       userConfirmed: 'EXPLICIT_USER_CONFIRM'
     })

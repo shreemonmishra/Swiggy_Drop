@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, CheckCircle2, Coins, LockKeyhole, QrCode, ShieldCheck, Sparkles, Users } from 'lucide-react'
 import { useStore } from '../context/StoreContext'
 import { api } from '../services/api'
+import { DEMO_HINTS_ENABLED } from '../config/demoMode'
 
 const MASTER_OTP = '4829'
 
@@ -105,19 +106,30 @@ export default function PoolOrderHandoff() {
           masterOtp: MASTER_OTP,
           verifiedMates: poolMates.map((m) => ({ orderId: m.orderId, recipientPin: m.otp }))
         })
+        if (!data?.ok) {
+          setRewardState((prev) => ({ ...prev, loading: false, claimed: false }))
+          notify(data?.message || 'Unable to verify pool handoff right now.', 'error')
+          return
+        }
         const amt = data.rewardAmount || 25
-        claimPoolReward(amt)
+        if (!data.alreadyRewarded) {
+          claimPoolReward(amt)
+        }
         setRewardState({
           claimed: true,
           amount: amt,
           token: data.rewardToken || 'SWIGGY-CASH-25',
           loading: false
         })
-      } catch {
-        claimPoolReward(25)
-        setRewardState({ claimed: true, amount: 25, token: 'SWIGGY-CASH-25', loading: false })
+        notify(
+          data.alreadyRewarded
+            ? 'Pool handoff already verified — reward was previously credited.'
+            : `Order Verified! +₹${amt} Swiggy Cash token credited to your wallet.`
+        )
+      } catch (error) {
+        setRewardState((prev) => ({ ...prev, loading: false, claimed: false }))
+        notify(error?.message || 'Unable to verify pool handoff right now.', 'error')
       }
-      notify('Order Verified! +₹25 Swiggy Cash token credited to your wallet.')
     }
   }
 
@@ -128,7 +140,7 @@ export default function PoolOrderHandoff() {
         <div className="pool-handoff-card">
           <span className="eyebrow"><ShieldCheck size={14} /> Standard Delivery Confirmation</span>
           <h1>Confirm Order #{id}</h1>
-          <p className="muted">Enter the 4-digit delivery OTP (4829) shared by your rider Arjun.</p>
+          <p className="muted">Enter the 4-digit delivery OTP{DEMO_HINTS_ENABLED ? ` (Local demo OTP: ${MASTER_OTP})` : ''} shared by your rider Arjun.</p>
           {singleVerified ? (
             <div className="pool-reward-banner">
               <CheckCircle2 size={22} />
@@ -153,7 +165,7 @@ export default function PoolOrderHandoff() {
               <input
                 value={singleOtp}
                 onChange={(e) => setSingleOtp(e.target.value)}
-                placeholder="Enter 4-digit OTP (4829)"
+                placeholder={DEMO_HINTS_ENABLED ? `Enter 4-digit OTP (Local demo OTP: ${MASTER_OTP})` : 'Enter 4-digit delivery OTP'}
                 maxLength={4}
               />
               <button type="submit" className="button button-dark">Confirm Delivery</button>
@@ -198,7 +210,7 @@ export default function PoolOrderHandoff() {
             <input
               value={masterOtpInput}
               onChange={(e) => setMasterOtpInput(e.target.value)}
-              placeholder={`Enter Master OTP (Demo: ${MASTER_OTP})`}
+              placeholder={DEMO_HINTS_ENABLED ? `Enter Master OTP (Local demo OTP: ${MASTER_OTP})` : 'Enter 4-digit Master OTP'}
               maxLength={4}
             />
             <button type="submit" className="button button-dark">
@@ -234,7 +246,7 @@ export default function PoolOrderHandoff() {
                   {done ? (
                     <span className="pool-done-pill"><CheckCircle2 size={13} /> Verified</span>
                   ) : (
-                    <span className="pool-otp-hint">Pending · OTP {mate.otp}</span>
+                    <span className="pool-otp-hint">{DEMO_HINTS_ENABLED ? `Pending · Local demo OTP ${mate.otp}` : 'Pending verification'}</span>
                   )}
                 </div>
 
@@ -252,7 +264,7 @@ export default function PoolOrderHandoff() {
                       disabled={!stage1Verified}
                       value={mateInputs[mate.id]}
                       onChange={(e) => setMateInputs((prev) => ({ ...prev, [mate.id]: e.target.value }))}
-                      placeholder={`OTP (${mate.otp}) or paste QR token`}
+                      placeholder={DEMO_HINTS_ENABLED ? `Local demo OTP (${mate.otp}) or paste QR token` : 'Enter 4-digit OTP or paste QR token'}
                     />
                     <button
                       type="button"

@@ -214,7 +214,7 @@ export default function CampusAgentWidget() {
   return createPortal(<>
     {open && <section ref={drawerRef} className="campus-agent-drawer" style={drawerPosition ? { left: `${drawerPosition.x}px`, top: `${drawerPosition.y}px`, right: 'auto', bottom: 'auto' } : undefined} role="dialog" aria-modal="true" aria-labelledby="campus-agent-title">
       <header className="campus-agent-header" onPointerDown={onDrawerPointerDown} onPointerMove={onDrawerPointerMove} onPointerUp={onDrawerPointerUp} title="Drag to move chat">
-        <div className="campus-agent-title-wrap"><GripVertical className="campus-agent-grip" size={15} /><span className="campus-agent-icon"><Sparkles size={17} /></span><div><h2 id="campus-agent-title">Swiggy Drop AI</h2><small>Grounded in Swiggy MCP · Guardrails Active</small></div></div>
+        <div className="campus-agent-title-wrap"><GripVertical className="campus-agent-grip" size={15} /><span className="campus-agent-icon"><Sparkles size={17} /></span><div><h2 id="campus-agent-title">Crumbly AI</h2><small>Grounded in Swiggy MCP · Guardrails Active</small></div></div>
         <div className="campus-agent-header-actions"><button type="button" className="campus-agent-reset" onPointerDown={(event) => event.stopPropagation()} onClick={resetPosition} title="Reset Position">Reset</button><button type="button" className="campus-agent-close" onPointerDown={(event) => event.stopPropagation()} onClick={() => setOpen(false)} aria-label="Close Swiggy Drop AI"><X size={17} /></button></div>
       </header>
       <div className="campus-agent-messages" aria-live="polite">

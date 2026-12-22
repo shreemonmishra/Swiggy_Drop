@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node scripts/dev.js",
     "start": "node src/server.js",
-    "test": "node --test test/campus.test.js"
+    "test": "node --test --test-concurrency=1 test/campus.test.js test/comprehensive-qa-security.test.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
