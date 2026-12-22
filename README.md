@@ -2,6 +2,7 @@
 
 [![Hackathon](https://img.shields.io/badge/Swiggy-Food%20for%20Thought%202.0-FC8019?style=flat-square)](#team--license)
 [![Demo Video](https://img.shields.io/badge/Demo%20Video-Watch%20on%20Drive-0F8A65?style=flat-square&logo=googledrive&logoColor=white)](https://drive.google.com/file/d/1WZRoX80r02TDtOBCFjLx-x_etMNBgBPr/view?usp=drive_link)
+[![Pitch Deck](https://img.shields.io/badge/Pitch%20Deck-View%20on%20Drive-FC8019?style=flat-square&logo=googledrive&logoColor=white)](https://drive.google.com/file/d/1kV7AjNBRYOhTi7ZzI6q0qoup5-qjulv1/view?usp=sharing)
 [![Stack](https://img.shields.io/badge/Stack-React%2018%20%7C%20Vite%206%20%7C%20Node.js%20%7C%20Express%20%7C%20Socket.IO-111827?style=flat-square)](#technology-stack)
 [![MCP](https://img.shields.io/badge/Swiggy%20MCP-Food%20%7C%20Instamart%20%7C%20Dineout%20%7C%20Scenes-0F8A65?style=flat-square)](#system-architecture)
 [![Tests](https://img.shields.io/badge/Tests-37%2F37%20Passing-10B981?style=flat-square)](#verification-tests--build)
@@ -12,7 +13,7 @@
 
 **Crumbly** (repository: [`shreemonmishra/Swiggy_Drop`](https://github.com/shreemonmishra/Swiggy_Drop)) is a full-stack campus commerce layer built on **Swiggy MCP** standards for the last 100 metres between a delivery gate and a hostel room. It batches nearby student orders into a **15-minute ₹0 Hostel Pool**, lets verified `@college.edu` student runners deliver sealed neighbour bags for an idempotent **`+₹25 Swiggy Cash`** bounty, and routes orders safely to **`Main Gate #2 • Rack B-2`** security-guard custody with a 4-digit collection OTP when no pool is open.
 
-**Quick Links:** [Watch Demo Video](https://drive.google.com/file/d/1WZRoX80r02TDtOBCFjLx-x_etMNBgBPr/view?usp=drive_link) · [GitHub Repository](https://github.com/shreemonmishra/Swiggy_Drop) · [18-Slide Pitch Deck Overview](#pitch-deck-overview) · [Run Locally](#setup--run-guide-windows--macoslinux)
+**Quick Links:** [Watch Demo Video](https://drive.google.com/file/d/1WZRoX80r02TDtOBCFjLx-x_etMNBgBPr/view?usp=drive_link) · [View Pitch Deck](https://drive.google.com/file/d/1kV7AjNBRYOhTi7ZzI6q0qoup5-qjulv1/view?usp=sharing) · [GitHub Repository](https://github.com/shreemonmishra/Swiggy_Drop) · [18-Slide Pitch Deck Overview](#pitch-deck-overview) · [Run Locally](#setup--run-guide-windows--macoslinux)
 
 ---
 
@@ -340,7 +341,7 @@ Captured directly from the live checkout flow via Playwright:
 
 ## Pitch Deck Overview
 
-The full 18-slide widescreen presentation (`Crumbly_Pitch_Deck.pdf`) is kept out of Git via `.gitignore` to keep the repository lightweight. Below is the slide-by-slide index:
+The full 18-slide widescreen presentation ([**View Pitch Deck on Google Drive**](https://drive.google.com/file/d/1kV7AjNBRYOhTi7ZzI6q0qoup5-qjulv1/view?usp=sharing)) is kept out of Git via `.gitignore` to keep the repository lightweight. Below is the slide-by-slide index:
 
 | Slides | Section | Focus |
 | :---: | :--- | :--- |
@@ -688,4 +689,5 @@ Verified locally after hardening fixes:
 - **Event:** Swiggy Food for Thought 2.0
 - **Repository:** [github.com/shreemonmishra/Swiggy_Drop](https://github.com/shreemonmishra/Swiggy_Drop)
 - **Demo Video:** [Watch on Google Drive](https://drive.google.com/file/d/1WZRoX80r02TDtOBCFjLx-x_etMNBgBPr/view?usp=drive_link)
+- **Pitch Deck:** [View on Google Drive](https://drive.google.com/file/d/1kV7AjNBRYOhTi7ZzI6q0qoup5-qjulv1/view?usp=sharing)
 - **License:** [MIT](LICENSE)
