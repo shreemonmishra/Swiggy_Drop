@@ -11,7 +11,7 @@ import ResponsiveSheet from './ui/ResponsiveSheet'
 const FEATURES = [
   { id: 'group', title: 'Group Order & Split', stripTitle: 'AI Group Order', description: 'Pick mixed Veg/Non-Veg combos under budget & split UPI', icon: Users },
   { id: 'flexdrop', title: 'Hostel FlexDrop', description: 'Pool with your hostel block for ₹0 delivery', icon: PackageCheck },
-  { id: 'relay', title: 'Hostel Relay', stripTitle: 'Hostel Relay ₹50 Bounty', description: 'Deliver 2 neighbor bags from the gate & earn ₹50 credit', icon: ShieldCheck },
+  { id: 'relay', title: 'Hostel Relay', stripTitle: 'Hostel Relay ₹25 Bounty', description: 'Deliver 2 neighbor bags from the gate & earn ₹25 Swiggy Cash', icon: ShieldCheck },
   { id: 'exam', title: 'Exam Night Survival', description: 'Late-night under-₹299 Instamart kits & hostel fallback', icon: MoonStar },
   { id: 'mess-skip', title: 'Mess-Skip & Pocket-Money', stripTitle: 'Mess-Skip +₹65', description: 'Trade skipped hostel mess meals for instant Campus Credits & split tabs', icon: Wallet }
 ]

@@ -12,7 +12,15 @@ import {
 
 const router = Router()
 let ioRef
+const orderTimers = new Map()
 export function setOrderIo(io) { ioRef = io }
+
+export function clearOrderTimers(orderId) {
+  const timers = orderTimers.get(String(orderId))
+  if (!timers) return
+  timers.forEach((timerId) => clearTimeout(timerId))
+  orderTimers.delete(String(orderId))
+}
 
 function pickerFor(req) {
   const email = String(req.user?.email || '').toLowerCase()
@@ -70,12 +78,14 @@ router.post('/', requireAuth, (req, res) => {
 })
 router.get('/', optionalAuth, (req, res) => { const list = req.user?.id ? orders.filter((o) => o.userId === req.user.id) : []; res.json({ orders: list }) })
 router.get('/:id', requireAuth, (req, res) => { const order = orders.find((o) => o.id === req.params.id && (o.userId === req.user.id || ['admin', 'restaurant'].includes(req.user.role))); order ? res.json({ order }) : res.status(404).json({ message: 'Order not found' }) })
-router.put('/:id/status', requireAuth, requireRole('admin', 'restaurant'), (req, res) => { const order = orders.find((o) => o.id === req.params.id); if (!order) return res.status(404).json({ message: 'Order not found' }); const allowed = ['Order placed', 'Restaurant accepted', 'Food preparation', 'Picked up', 'On the way', 'Delivered', 'Cancelled']; if (!allowed.includes(req.body.status)) return res.status(400).json({ message: 'Invalid order status' }); order.status = req.body.status; if (req.body.status === 'Delivered') order.eta = 0; ioRef?.to(`order:${order.id}`).emit('order:update', order); res.json({ order }) })
+router.put('/:id/status', requireAuth, requireRole('admin', 'restaurant'), (req, res) => { const order = orders.find((o) => o.id === req.params.id); if (!order) return res.status(404).json({ message: 'Order not found' }); const allowed = ['Order placed', 'Restaurant accepted', 'Food preparation', 'Picked up', 'On the way', 'Delivered', 'Cancelled']; if (!allowed.includes(req.body.status)) return res.status(400).json({ message: 'Invalid order status' }); order.status = req.body.status; if (req.body.status === 'Delivered') { order.eta = 0; clearOrderTimers(order.id) } else if (req.body.status === 'Cancelled') { clearOrderTimers(order.id) } ioRef?.to(`order:${order.id}`).emit('order:update', order); res.json({ order }) })
 router.post('/:id/rider-handover', requireAuth, (req, res) => {
   const order = orders.find((o) => o.id === req.params.id)
   const engineOrder = engineOrderFor(req.params.id, order)
   const otp = String(req.body?.otp || '').trim()
-  const expectedOtp = engineOrder?.deliveryOtp || '4829'
+  const allowDemoOtp = process.env.NODE_ENV !== 'production' && process.env.ALLOW_DEMO_OTP_FALLBACK === 'true'
+  const expectedOtp = engineOrder?.deliveryOtp || (allowDemoOtp ? '4829' : null)
+  if (!expectedOtp) return res.status(409).json({ ok: false, message: 'No active handover OTP found for this order.' })
   if (otp !== expectedOtp) return res.status(400).json({ ok: false, message: 'Invalid rider handover OTP.' })
   if (engineOrder && !['GATE_HANDOFF_VERIFIED', 'DELIVERED_PIN_VERIFIED'].includes(engineOrder.status)) {
     try {
@@ -90,6 +100,7 @@ router.post('/:id/rider-handover', requireAuth, (req, res) => {
     order.status = 'Delivered'
     order.eta = 0
     order.riderHandoverVerified = true
+    clearOrderTimers(order.id)
     ioRef?.to(`order:${order.id}`).emit('order:update', order)
   }
   res.json({ ok: true, status: 'Delivered', engineStatus: getRelayOrder(engineOrder?.orderId)?.status || null, order: order || { id: req.params.id, status: 'Delivered', riderHandoverVerified: true } })
@@ -125,5 +136,27 @@ router.post('/:id/pool-handoff/complete', requireAuth, (req, res) => {
     res.status(error.status || 409).json({ ok: false, message: error.message })
   }
 })
-function simulateOrder(order) { const updates = ['Restaurant accepted', 'Food preparation', 'Picked up', 'On the way', 'Delivered']; updates.forEach((status, index) => setTimeout(() => { const current = orders.find((item) => item.id === order.id); if (!current || current.status === 'Cancelled') return; current.status = status; current.eta = Math.max(0, (current.eta ?? 5) - 1); ioRef?.to(`order:${order.id}`).emit('order:update', current) }, (index + 1) * 90000)) }
+function simulateOrder(order) {
+  clearOrderTimers(order.id)
+  const updates = ['Restaurant accepted', 'Food preparation', 'Picked up', 'On the way', 'Delivered']
+  const timers = updates.map((status, index) => {
+    const timerId = setTimeout(() => {
+      const current = orders.find((item) => item.id === order.id)
+      if (!current || current.status === 'Cancelled' || current.status === 'Delivered') {
+        clearOrderTimers(order.id)
+        return
+      }
+      current.status = status
+      current.eta = Math.max(0, (current.eta ?? 5) - 1)
+      if (status === 'Delivered') clearOrderTimers(order.id)
+      ioRef?.to(`order:${order.id}`).emit('order:update', current)
+    }, (index + 1) * 90000)
+    timerId.unref?.()
+    return timerId
+  })
+  orderTimers.set(String(order.id), timers)
+}
+export function getActiveSimulationTimerCount(orderId) {
+  return orderTimers.get(String(orderId))?.length || 0
+}
 export default router

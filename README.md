@@ -2,7 +2,7 @@
 
 Swiggy Drop is a full-stack campus food-delivery prototype for the last 100 metres between a delivery gate and a hostel room. It reduces rider dwell at campus gates by batching nearby orders into a 15-minute Hostel Pool, lets an eligible student runner deliver sealed neighbour bags, and provides a secure security-guard handover when no pool is available.
 
-The prototype uses clean JavaScript only: React/Vite on the frontend and Node.js/Express/Socket.IO on the backend. MongoDB is optional; the backend has deterministic in-memory fallback data for offline demos.
+The prototype uses clean JavaScript only: React/Vite on the frontend and Node.js/Express/Socket.IO on the backend. In-memory state is active by default (`backend/src/utils/seedData.js`) with deterministic fixtures for offline demos; 9 Mongoose schemas are defined in `backend/src/models/schemas.js` and ready to wire for production MongoDB persistence.
 
 ## Problem statement
 

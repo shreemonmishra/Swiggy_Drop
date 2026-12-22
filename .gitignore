@@ -10,3 +10,7 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+*.mp4
+*.pptx
+*_Pitch_Deck.pdf
+*-pitch*.html

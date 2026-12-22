@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { io } from 'socket.io-client'
 import { useStore } from '../context/StoreContext'
 import { api } from '../services/api'
+import { DEMO_HINTS_ENABLED } from '../config/demoMode'
 
 const stages = ['Order placed', 'Restaurant accepted', 'Food preparation', 'Picked up', 'On the way', 'Delivered']
 const RAPID_IST_TICK_MS = 3000
@@ -189,12 +190,12 @@ export default function TrackOrder() {
           </div>
           {isPooled && !delivered && order.status !== 'Cancelled' && (
             <form className="pool-rider-handover-bar" onSubmit={handleRiderHandover}>
-              <span><LockKeyhole size={14} /> Primary Picker · Rider Handover OTP (4829)</span>
+              <span><LockKeyhole size={14} /> Primary Picker · Rider Handover OTP{DEMO_HINTS_ENABLED ? ' (Local demo OTP: 4829)' : ''}</span>
               <div>
                 <input
                   value={handoverOtp}
                   onChange={(e) => setHandoverOtp(e.target.value)}
-                  placeholder="Enter OTP 4829"
+                  placeholder={DEMO_HINTS_ENABLED ? 'Local demo OTP 4829' : 'Enter 4-digit OTP'}
                   maxLength={4}
                 />
                 <button type="submit" className="small-button">Confirm Handover</button>

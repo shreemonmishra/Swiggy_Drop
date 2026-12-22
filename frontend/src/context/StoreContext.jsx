@@ -14,7 +14,7 @@ const MESS_SKIP_STORAGE_PREFIX = 'crumbly_mess_skip_'
 const MESS_SKIP_CREDIT_VALUE = 65
 const DEFAULT_POOLS = [
   { poolId: 'POOL-GATE2-B', label: 'Main Gate #2 · Hostel Block B', slotsFilled: 2, targetCapacity: 3, etaMins: 5, status: 'OPEN', pickerName: null, riderHandoverOtp: '4829' },
-  { poolId: 'POOL-TECH-A', label: 'Tech Park Tower A · Lobby Desk', slotsFilled: 1, targetCapacity: 3, etaMins: 5, status: 'OPEN', pickerName: null, riderHandoverOtp: '4829' },
+  { poolId: 'POOL-GATE1-A', label: 'Hostel Block A · Main Gate #1', slotsFilled: 1, targetCapacity: 3, etaMins: 5, status: 'OPEN', pickerName: null, riderHandoverOtp: '4829' },
   { poolId: 'POOL-LIB-01', label: 'Library Atrium · Drop Point', slotsFilled: 1, targetCapacity: 3, etaMins: 5, status: 'OPEN', pickerName: null, riderHandoverOtp: '4829' }
 ]
 
@@ -237,7 +237,14 @@ export function StoreProvider({ children }) {
   const { recordTelemetry } = useOpsTelemetry()
 
   useEffect(() => {
-    api.getRestaurants().then((data) => data.restaurants?.length && setRestaurants(data.restaurants)).catch(() => {})
+    api.getRestaurants()
+      .then((data) => {
+        if (data.restaurants?.length) setRestaurants(data.restaurants)
+        else console.warn('[Crumbly] GET /api/restaurants returned empty; using static catalogue.js fallback.')
+      })
+      .catch((error) => {
+        console.warn('[Crumbly] Unable to load authoritative /api/restaurants; falling back to static catalogue.js:', error?.message || error)
+      })
     api.getPool().then((data) => {
       recordTelemetry(data)
       setFlexDrop({ ...(data.pool || data.hostelPoolState), loadedAt: Date.now() })

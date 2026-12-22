@@ -228,3 +228,55 @@ test('server has bounded JSON input, explicit CORS, and no production stack resp
   assert.match(authSource, /NODE_ENV\s*===\s*['"]production['"]/)
   assert.match(authSource, /JWT_SECRET must be configured in production/)
 })
+
+test('rider handover fails closed without engine OTP when demo fallback is disabled', async () => {
+  const prevFallback = process.env.ALLOW_DEMO_OTP_FALLBACK
+  delete process.env.ALLOW_DEMO_OTP_FALLBACK
+  try {
+    const authRes = await requestApp('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Otp Tester', email: `otp-${Date.now()}@college.edu`, password: 'password123' })
+    })
+    const authBody = await authRes.json()
+    const res = await requestApp('/api/orders/NO-SUCH-ENGINE-ORDER/rider-handover', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authBody.token}` },
+      body: JSON.stringify({ otp: '4829' })
+    })
+    assert.equal(res.status, 409)
+  } finally {
+    if (prevFallback === undefined) delete process.env.ALLOW_DEMO_OTP_FALLBACK
+    else process.env.ALLOW_DEMO_OTP_FALLBACK = prevFallback
+  }
+})
+
+test('non-pooled simulation timers are cleared on order cancellation', async () => {
+  const { getActiveSimulationTimerCount } = await import('../src/routes/orders.js')
+  const { signUser } = await import('../src/middleware/auth.js')
+  const { restaurants } = await import('../src/utils/seedData.js')
+  const firstRestaurant = restaurants[0]
+  const firstItem = firstRestaurant.menu[0]
+  const adminToken = signUser({ id: 'admin-timer-test', email: 'admin@crumbly.test', role: 'admin' })
+  const createRes = await requestApp('/api/orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+    body: JSON.stringify({
+      restaurantId: firstRestaurant.id,
+      items: [{ id: firstItem.id, quantity: 1 }],
+      address: 'Hostel Block B, Main Gate #2',
+      paymentMethod: 'COD'
+    })
+  })
+  const created = await createRes.json()
+  assert.equal(createRes.status, 201)
+  assert.equal(getActiveSimulationTimerCount(created.order.id) > 0, true)
+
+  const cancelRes = await requestApp(`/api/orders/${created.order.id}/status`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+    body: JSON.stringify({ status: 'Cancelled' })
+  })
+  assert.equal(cancelRes.status, 200)
+  assert.equal(getActiveSimulationTimerCount(created.order.id), 0)
+})

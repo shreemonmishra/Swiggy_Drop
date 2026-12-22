@@ -1,3 +1,6 @@
+// Persistence-ready Mongoose schema blueprints (9 collections).
+// Prototype routes currently run on in-memory state (backend/src/utils/seedData.js)
+// so demos work zero-config without requiring a live MongoDB instance.
 import mongoose from 'mongoose'
 
 const options = { timestamps: true }
